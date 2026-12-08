@@ -32,6 +32,7 @@ export class StorageNotConfigured extends Error {
 }
 
 export interface Store {
+  /** New submissions stay hidden from the public guestbook. */
   addWish(w: Pick<Wish, "name" | "message">): Promise<Wish>;
   /** Newest first. Hidden wishes are only included when asked for (admin). */
   listWishes(opts?: { includeHidden?: boolean }): Promise<Wish[]>;
@@ -109,7 +110,7 @@ function pgStore(url: string): Store {
 
   const init = () =>
     (ready ??= (async () => {
-      await query(`CREATE TABLE IF NOT EXISTS wishes (id SERIAL PRIMARY KEY, name TEXT NOT NULL, message TEXT NOT NULL, hidden BOOLEAN NOT NULL DEFAULT false, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
+      await query(`CREATE TABLE IF NOT EXISTS wishes (id SERIAL PRIMARY KEY, name TEXT NOT NULL, message TEXT NOT NULL, hidden BOOLEAN NOT NULL DEFAULT true, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
       await query(`CREATE TABLE IF NOT EXISTS visits (id SERIAL PRIMARY KEY, kind TEXT NOT NULL, visitor TEXT NOT NULL, guest TEXT NOT NULL DEFAULT '', created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
       await query(`CREATE INDEX IF NOT EXISTS visits_created_idx ON visits (created_at)`);
     })().catch((e) => {
@@ -123,7 +124,7 @@ function pgStore(url: string): Store {
   return {
     async addWish(w) {
       await init();
-      const rows = await query(`INSERT INTO wishes (name, message) VALUES ($1, $2) RETURNING id, name, message, hidden, created_at`, [w.name, w.message]);
+      const rows = await query(`INSERT INTO wishes (name, message, hidden) VALUES ($1, $2, true) RETURNING id, name, message, hidden, created_at`, [w.name, w.message]);
       return wish(rows[0]);
     },
     async listWishes({ includeHidden = false } = {}) {
@@ -186,7 +187,7 @@ function fileStore(): Store {
   return {
     addWish: (w) =>
       update((d) => {
-        const item: Wish = { ...w, id: ++d.seq, hidden: false, createdAt: now() };
+        const item: Wish = { ...w, id: ++d.seq, hidden: true, createdAt: now() };
         d.wishes.push(item);
         return item;
       }),

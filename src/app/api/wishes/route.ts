@@ -1,11 +1,16 @@
+import { featuredWishIds } from "@/config/guestbook";
 import { guard, json, rateLimited, readJson, str } from "@/server/http";
 import { getStore } from "@/server/store";
 
-/** The three most recent visible wishes for the public guestbook. */
+/** Only the selected wishes appear on the public invitation. */
 export function GET() {
   return guard(async () => {
     const wishes = await getStore().listWishes();
-    return json({ wishes: wishes.slice(0, 3).map(({ id, name, message, createdAt }) => ({ id, name, message, createdAt })) });
+    const byId = new Map(wishes.map((wish) => [wish.id, wish]));
+    return json({ wishes: featuredWishIds.flatMap((id) => {
+      const wish = byId.get(id);
+      return wish ? [{ id, name: wish.name, message: wish.message, createdAt: wish.createdAt }] : [];
+    }) });
   });
 }
 
