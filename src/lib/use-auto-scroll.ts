@@ -4,7 +4,7 @@ import { useEffect } from "react";
 
 const NAV_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "]);
 const FIELD = "input, textarea, select, [contenteditable='true']";
-const RESUME_DELAY_MS = 1800;
+const RESUME_DELAY_MS = 6500;
 // Things a visitor operates rather than reads. Tapping one of these never resumes the scroll.
 // Mark any other interactive block (like the photo gallery) with data-no-autoscroll.
 const DYNAMIC = "a, button, input, textarea, select, label, summary, iframe, video, audio, [role='button'], [role='radio'], [role='dialog'], [contenteditable='true'], [data-no-autoscroll]";
