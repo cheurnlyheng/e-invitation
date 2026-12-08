@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { MotionConfig } from "motion/react";
+import { AnimatePresence, MotionConfig } from "motion/react";
 import { Blossoms } from "@/components/decor/Blossoms";
 import { invitation } from "@/config/invitation";
 import { ui } from "@/config/strings";
@@ -87,6 +87,8 @@ function Closing() {
 
 export function Invitation() {
   const [opened, setOpened] = useState(false);
+  const [revealed, setRevealed] = useState(false);
+  const mainRef = useRef<HTMLElement>(null);
   const { lang } = useLang();
   const music = useMusic(invitation.music.src, invitation.music.volume);
 
@@ -95,9 +97,13 @@ export function Invitation() {
   }, [lang]);
 
   useEffect(() => trackEvent("view"), []);
-  useAutoScroll(opened, 51);
+  useEffect(() => {
+    if (revealed) mainRef.current?.focus({ preventScroll: true });
+  }, [revealed]);
+  useAutoScroll(revealed, 51);
 
   const open = () => {
+    if (opened) return;
     music.play(); // must run inside the tap handler to be allowed to autoplay
     trackEvent("open");
     setOpened(true);
@@ -106,9 +112,11 @@ export function Invitation() {
   return (
     <MotionConfig reducedMotion="user">
       {music.element}
-      <Cover opened={opened} onOpen={open} />
+      <AnimatePresence onExitComplete={() => setRevealed(true)}>
+        {!opened && <Cover key="cover" onOpen={open} />}
+      </AnimatePresence>
 
-      <main className="relative isolate min-h-screen w-full" inert={!opened}>
+      <main ref={mainRef} tabIndex={-1} className="relative isolate min-h-screen w-full" inert={!revealed}>
         <div aria-hidden="true" className="invitation-backdrop pointer-events-none fixed inset-0">
           {opened && <Blossoms count={8} />}
         </div>
@@ -132,7 +140,7 @@ export function Invitation() {
         </div>
       </main>
 
-      {opened && (
+      {revealed && (
         <>
           <LangSwitch className="fixed top-5 z-40 right-[max(1.25rem,calc((100vw_-_var(--column))/2_+_1.25rem))]" />
           <MusicButton playing={music.playing} onToggle={music.toggle} />
