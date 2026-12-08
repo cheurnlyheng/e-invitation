@@ -12,17 +12,10 @@ import type { Lang } from "@/lib/i18n";
 export const CARD_W = 1200;
 export const CARD_H = 2150;
 
-const GREEN = "#5e813c";
-const DARK_GREEN = "#1f3d1b";
-const INK = "#124d00";
-
-type Art = { src: string; img?: HTMLImageElement };
-const ART = {
-  grain: { src: "/ref/paper-grain.svg" },
-  flower6: { src: "/ref/flower6.webp" },
-  flower3: { src: "/ref/flower3.webp" },
-  lotus: { src: "/ref/flower4-bottom.webp" },
-} satisfies Record<string, Art>;
+const CRIMSON = "#a01840";
+const GOLD = "#eab66e";
+const LIGHT_GOLD = "#ffdf9c";
+const SHADOW = "#390d1c";
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -57,25 +50,6 @@ async function loadFonts(f: ReturnType<typeof fonts>, text: string) {
   await document.fonts.ready;
 }
 
-type Placement = { cx: number; cy: number; w: number; rotate?: number; flipX?: boolean; flipY?: boolean; alpha?: number; shadow?: boolean };
-
-function drawArt(ctx: CanvasRenderingContext2D, img: HTMLImageElement, p: Placement) {
-  const h = (img.naturalHeight / img.naturalWidth) * p.w;
-  ctx.save();
-  ctx.globalAlpha = p.alpha ?? 1;
-  if (p.shadow) {
-    ctx.shadowColor = "rgba(18, 77, 0, 0.18)";
-    ctx.shadowBlur = 10;
-    ctx.shadowOffsetX = 9;
-    ctx.shadowOffsetY = 12;
-  }
-  ctx.translate(p.cx, p.cy);
-  ctx.rotate(((p.rotate ?? 0) * Math.PI) / 180);
-  ctx.scale(p.flipX ? -1 : 1, p.flipY ? -1 : 1);
-  ctx.drawImage(img, -p.w / 2, -h / 2, p.w, h);
-  ctx.restore();
-}
-
 /** Shrinks the font size until the text fits in maxWidth. Returns the size used. */
 function fit(ctx: CanvasRenderingContext2D, text: string, family: string, weight: string, size: number, maxWidth: number): number {
   let s = size;
@@ -108,7 +82,7 @@ async function drawQr(ctx: CanvasRenderingContext2D, url: string, x: number, y: 
   const code = cell * n;
   const ox = x + Math.round((size - code) / 2);
   const oy = y + Math.round((size - code) / 2);
-  ctx.fillStyle = DARK_GREEN;
+  ctx.fillStyle = "#171014";
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.modules.get(r, c)) ctx.fillRect(ox + c * cell, oy + r * cell, cell, cell);
 }
 
@@ -140,7 +114,10 @@ export async function renderCard({ url, guest = "", lang }: CardOptions): Promis
   const scan = ui.card.scan[lang];
 
   const f = fonts();
-  const [grain, flower6, flower3, lotus] = await Promise.all([ART.grain, ART.flower6, ART.flower3, ART.lotus].map((a) => loadImage(a.src)));
+  const [tile, roses] = await Promise.all([
+    loadImage("/ornaments/embossed-crimson-tile.webp"),
+    loadImage("/ornaments/rose-spray.webp"),
+  ]);
   await loadFonts(f, [...names, eyebrow, date, invites, scan, guest, "&"].join(" "));
 
   const canvas = document.createElement("canvas");
@@ -152,23 +129,21 @@ export async function renderCard({ url, guest = "", lang }: CardOptions): Promis
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
 
-  // paper
-  ctx.fillStyle = "#fffbed";
+  ctx.fillStyle = ctx.createPattern(tile, "repeat") ?? CRIMSON;
   ctx.fillRect(0, 0, CARD_W, CARD_H);
-  ctx.save();
-  ctx.globalCompositeOperation = "multiply";
-  ctx.globalAlpha = 0.5;
-  for (let y = 0; y < CARD_H; y += 600) for (let x = 0; x < CARD_W; x += 600) ctx.drawImage(grain, x, y, 600, 600);
-  ctx.restore();
-
-  // faint flowers behind everything, then the solid ones in the corners
-  drawArt(ctx, flower6, { cx: CARD_W * 0.1, cy: CARD_H * 0.3, w: CARD_W * 0.76, rotate: -158.9, flipY: true, alpha: 0.07 });
-  drawArt(ctx, flower6, { cx: CARD_W * 0.85, cy: CARD_H * 0.62, w: CARD_W * 0.76, rotate: -21, alpha: 0.07 });
-  drawArt(ctx, flower6, { cx: CARD_W * 0.96, cy: 150, w: CARD_W * 0.44, rotate: -53.6, flipX: true, shadow: true });
-  drawArt(ctx, flower3, { cx: -CARD_W * 0.045, cy: CARD_H * 0.47, w: CARD_W * 0.4, rotate: 4.8, flipX: true, shadow: true });
+  const shade = ctx.createRadialGradient(cx, 680, 160, cx, 680, 1500);
+  shade.addColorStop(0, `${SHADOW}16`);
+  shade.addColorStop(1, `${SHADOW}b3`);
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, 0, CARD_W, CARD_H);
+  ctx.strokeStyle = GOLD;
+  ctx.lineWidth = 4;
+  ctx.strokeRect(32, 32, CARD_W - 64, CARD_H - 64);
+  ctx.lineWidth = 2;
+  ctx.strokeRect(44, 44, CARD_W - 88, CARD_H - 88);
 
   // names
-  ctx.fillStyle = GREEN;
+  ctx.fillStyle = LIGHT_GOLD;
   ctx.font = `400 ${lang === "km" ? 42 : 36}px ${f.body}`;
   if (lang === "en") ctx.letterSpacing = "10px";
   ctx.fillText(lang === "en" ? eyebrow.toUpperCase() : eyebrow, cx, 190);
@@ -186,22 +161,21 @@ export async function renderCard({ url, guest = "", lang }: CardOptions): Promis
   const dy = 735;
   for (const dir of [-1, 1]) {
     const g = ctx.createLinearGradient(cx + dir * 70, 0, cx + dir * 330, 0);
-    g.addColorStop(0, GREEN);
-    g.addColorStop(1, "rgba(94,129,60,0)");
+    g.addColorStop(0, GOLD);
+    g.addColorStop(1, `${GOLD}00`);
     ctx.fillStyle = g;
     ctx.fillRect(dir === -1 ? cx - 330 : cx + 70, dy, 260, 3);
   }
-  ctx.fillStyle = GREEN;
+  ctx.fillStyle = GOLD;
   heart(ctx, cx, dy + 1, 44);
 
   // date and guest
-  ctx.fillStyle = INK;
+  ctx.fillStyle = LIGHT_GOLD;
   fit(ctx, date, f.body, "400", 50, 980);
   ctx.fillText(date, cx, 835);
-  ctx.font = `300 44px ${f.body}`;
-  ctx.fillText(invites, cx, 915);
   if (guest) {
-    ctx.fillStyle = GREEN;
+    ctx.font = `400 44px ${f.body}`;
+    ctx.fillText(invites, cx, 915);
     fit(ctx, guest, f.body, "600", 64, 900);
     ctx.fillText(guest, cx, 1000);
   }
@@ -209,9 +183,9 @@ export async function renderCard({ url, guest = "", lang }: CardOptions): Promis
   // QR on a white card
   const panel = 540;
   const px = cx - panel / 2;
-  const py = 1060;
+  const py = guest ? 1060 : 965;
   ctx.save();
-  ctx.shadowColor = "rgba(47, 79, 39, 0.28)";
+  ctx.shadowColor = `${SHADOW}99`;
   ctx.shadowBlur = 36;
   ctx.shadowOffsetY = 12;
   ctx.fillStyle = "#ffffff";
@@ -220,22 +194,13 @@ export async function renderCard({ url, guest = "", lang }: CardOptions): Promis
   ctx.restore();
   await drawQr(ctx, url, px + 20, py + 20, panel - 40);
 
-  ctx.fillStyle = INK;
+  ctx.fillStyle = LIGHT_GOLD;
   fit(ctx, scan, f.body, "400", 40, 980);
   ctx.fillText(scan, cx, py + panel + 80);
 
-  // big lotus along the bottom edge
-  const lw = CARD_W * 1.2;
-  const lh = (lotus.naturalHeight / lotus.naturalWidth) * lw;
-  ctx.save();
-  ctx.shadowColor = "rgba(18, 77, 0, 0.18)";
-  ctx.shadowBlur = 10;
-  ctx.shadowOffsetX = 9;
-  ctx.shadowOffsetY = 12;
-  ctx.translate(cx, CARD_H - 440 + lh / 2);
-  ctx.scale(-1, 1);
-  ctx.drawImage(lotus, -lw / 2, -lh / 2, lw, lh);
-  ctx.restore();
+  const roseWidth = 320;
+  const roseHeight = (roses.naturalHeight / roses.naturalWidth) * roseWidth;
+  ctx.drawImage(roses, cx - roseWidth / 2, CARD_H - 73 - roseHeight, roseWidth, roseHeight);
 
   return canvas.toDataURL("image/png");
 }
