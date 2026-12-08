@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { MotionConfig } from "motion/react";
 import { Blossoms } from "@/components/decor/Blossoms";
 import { invitation } from "@/config/invitation";
@@ -64,12 +63,10 @@ function useMusic(src: string, volume: number) {
   return { element, playing, play, toggle };
 }
 
-/** Thank-you line with the same foil crest as the cover. */
 function Closing() {
   const { t } = useT();
   return (
-    <footer className="invitation-hero relative flex w-full flex-col items-center gap-5 px-9 pb-26 pt-10 text-center">
-      <Image src="/ornaments/crest.webp" width={600} height={722} alt="" unoptimized className="h-auto w-18" />
+    <footer className="invitation-hero relative flex w-full flex-col items-center px-9 pb-26 pt-25 text-center">
       <p className="max-w-[460px] font-lora text-sm">{t(ui.gift.note)}</p>
     </footer>
   );
