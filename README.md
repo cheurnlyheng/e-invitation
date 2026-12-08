@@ -15,7 +15,7 @@ Force a language with `?lang=en` or `?lang=km`.
 
 ## The invitation
 
-Cover with a pulsing heart seal, falling blossoms and an Open button (starts the music), then: hero with the scalloped photo outline, parents and event details, 3D coverflow gallery with a lightbox, reception info with live countdown and calendar, add-to-calendar (.ics), RSVP form, venue map, schedule timeline with medallions, guestbook, gift box (hover pops it and bursts confetti, tap opens the bank details and QR), and a closing lotus. Corner flowers drift with a scroll parallax, the page auto-scrolls gently after opening (scrolling by hand pauses it; tapping a plain part of the page, such as the background or text, resumes it, while tapping buttons, links, text boxes or the photo gallery does not), a spinning-disc button controls the music, and a "Confirm Attendance" button stays pinned at the bottom centre of the screen (on the same line as the music button) so guests can always find it.
+Cover with a pulsing heart seal, falling blossoms and an Open button (starts the music), then: hero with the scalloped photo outline, parents and event details, 3D coverflow gallery with a lightbox, reception info with live countdown and calendar, add-to-calendar (.ics), venue map, schedule timeline, guestbook, gift box (hover pops it and bursts confetti, tap opens the bank details and QR), and a closing lotus. Corner flowers drift with a scroll parallax, the page auto-scrolls gently after opening (scrolling by hand pauses it; tapping a plain part of the page, such as the background or text, resumes it, while tapping buttons, links, text boxes or the photo gallery does not). A spinning-disc button controls the music.
 
 Section positions match the reference template exactly at phone width (measured in a browser). Desktop shows a 900px column like the reference.
 
@@ -23,10 +23,8 @@ Section positions match the reference template exactly at phone width (measured 
 
 Sign in with one shared password. It shows:
 
-- **Overview:** guests coming, replies saying no, and the latest replies and wishes.
-- **RSVPs:** every reply with its guest count; search, filter, delete, download CSV.
 - **Wishes:** hide a wish from the public guestbook (it stays here) or delete it; download CSV.
-- **Links:** type your guest list, get one personal link per guest (`/?to=Name`), and see who has opened theirs and who has replied. Each guest (and the general link) has a **QR card** button: it shows a card with the wedding artwork, the couple's names, the date, the guest's name and a QR code for that link, in Khmer or English, with a **Save to Photos** button on phones (it opens the share menu; choose Save Image to put the card in the photo gallery) and a **Download PNG** button (1200x2150, ready to send in a chat or print). You can also press and hold the card and choose Add to Photos. The QR points at the address you opened the dashboard from, so make the cards from the live site, not localhost.
+- **Links:** type your guest list, get one personal link per guest (`/?to=Name`), and see who has opened theirs. Each guest (and the general link) has a **QR card** button: it shows a card with the wedding artwork, the couple's names, the date, the guest's name and a QR code for that link, in Khmer or English, with a **Save to Photos** button on phones (it opens the share menu; choose Save Image to put the card in the photo gallery) and a **Download PNG** button (1200x2150, ready to send in a chat or print). You can also press and hold the card and choose Add to Photos. The QR points at the address you opened the dashboard from, so make the cards from the live site, not localhost.
 
 The dashboard is not linked from the invitation and is excluded from search engines (`robots.txt`).
 
@@ -53,7 +51,7 @@ Copy `.env.example` to `.env.local` for local work; set the same names in Vercel
 
 - The database connection is encrypted and the server's certificate is verified (pinned through `DATABASE_CA`); it is never switched to "trust anything".
 - Every admin route re-checks the signed, HttpOnly sign-in cookie itself; the page is only a convenience.
-- Wrong passwords are slowed down and rate limited; guest forms are rate limited per IP; request bodies are size-capped.
+- Wrong passwords are slowed down and rate limited; wish submissions are rate limited per IP; request bodies are size-capped.
 - Admin changes are refused when the request comes from another website.
 - CSV downloads neutralise spreadsheet formulas in guest-typed text.
 

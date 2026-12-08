@@ -15,12 +15,12 @@ export function Venue() {
 
   return (
     <section className="relative isolate flex w-full flex-col items-center">
-      <ParallaxFlower art="flower5" left="-6.1%" top="5px" width={40.59} rotate={-161.66} flipY speed={-0.02} />
+      <ParallaxFlower variety="peony" left="4%" top="calc(100% - clamp(40px, 6vw, 78px))" width={20} rotate={-130} flipY speed={0.005} />
 
-      <section className="relative z-10 flex w-full flex-col items-center px-6 pb-4 pt-8 md:pb-8 md:pt-8">
+      <section className="relative z-10 flex w-full flex-col items-center px-4 pb-16 sm:px-6 md:pb-24">
         <div className="relative w-full text-center">
           <SectionTitle small>{t(ui.venue.title)}</SectionTitle>
-          <div className="mx-auto mt-3 max-w-[250px] whitespace-pre-line text-center font-roboto text-[12px] leading-relaxed text-ink md:max-w-[440px] md:text-[14px]">
+          <div className="mx-auto mt-8 max-w-[250px] whitespace-pre-line text-center font-roboto text-[12px] leading-relaxed text-ink md:mt-10 md:max-w-[440px] md:text-[14px]">
             <span>
               {t(reception.venue)}
               {"\n"}
@@ -35,8 +35,8 @@ export function Venue() {
             src={`https://www.google.com/maps?q=${q}&output=embed`}
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
-            className="mt-3 h-[268px] w-full max-w-[338px] overflow-hidden rounded-[15px] border md:h-[380px] md:max-w-[560px]"
-            style={{ borderColor: "#5e813c" }}
+            className="mt-3 h-[268px] w-full max-w-[400px] overflow-hidden rounded-[15px] border md:h-[380px] md:max-w-[560px]"
+            style={{ borderColor: "var(--antique-gold)" }}
           />
           <a
             href={`https://www.google.com/maps/dir/?api=1&destination=${q}`}

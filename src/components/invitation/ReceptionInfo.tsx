@@ -43,7 +43,7 @@ function Calendar({ date }: { date: string }) {
   return (
     <div className="mt-4 w-full max-w-[300px] px-2 md:max-w-[360px]">
       <div className="mx-auto w-full overflow-hidden rounded-lg text-leaf">
-        <div className="border-b py-2.5 text-center font-nautigal text-[25px] font-semibold tracking-wide km:font-tnr km:text-[20px] md:text-[28px]" style={{ borderColor: "color-mix(in srgb, #5e813c 27%, transparent)" }}>
+        <div className="border-b py-2.5 text-center font-nautigal text-[25px] font-semibold tracking-wide km:font-tnr km:text-[20px] md:text-[28px]" style={{ borderColor: "color-mix(in srgb, var(--antique-gold) 40%, transparent)" }}>
           {MONTHS[lang][ymd.m - 1]} {num(ymd.y, lang)}
         </div>
         <div className="grid grid-cols-7 border-b-2 border-leaf">
@@ -85,12 +85,12 @@ export function ReceptionInfo() {
 
   return (
     <section className="relative isolate flex w-full flex-col items-center">
-      <GhostFlower art="flower6" left="8.29%" top="33%" width={76.43} rotate={-158.91} flipY />
-      <GhostFlower art="flower6" left="83.12%" top="70%" width={76.43} rotate={-21.09} />
-      <ParallaxFlower art="flower6" left="-4.95%" top="50%" width={43.99} rotate={15} speed={-0.07} />
-      <ParallaxFlower art="flower3" left="106.67%" top="44%" width={42.86} rotate={-10.98} speed={0.07} />
+      <GhostFlower left="8.29%" top="33%" width={76.43} rotate={-158.91} flipY />
+      <GhostFlower left="83.12%" top="70%" width={76.43} rotate={-21.09} />
+      <ParallaxFlower variety="cosmos" left="10%" top="50%" width={26} rotate={15} speed={-0.07} />
+      <ParallaxFlower variety="ranunculus" left="92%" top="80%" width={22} rotate={-11} speed={0.07} />
 
-      <div className="relative z-10 flex w-full max-w-[400px] flex-col items-center gap-[28px] px-5 md:max-w-[560px] md:px-8">
+      <div className="relative z-10 flex w-full max-w-[400px] flex-col items-center gap-8 px-4 md:max-w-[560px] md:gap-10 md:px-8">
         <SectionTitle>{t(ui.reception.title)}</SectionTitle>
 
         <div className="flex w-full flex-col items-center gap-[10px] text-center font-bask text-leaf">

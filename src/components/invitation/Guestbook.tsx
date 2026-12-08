@@ -5,6 +5,7 @@ import { ui } from "@/config/strings";
 import { submitWish, useWishes } from "@/lib/api";
 import { formatStamp } from "@/lib/format";
 import { GhostFlower } from "@/components/decor/Flower";
+import { SectionTitle } from "@/components/ui/SectionTitle";
 import { useT } from "./context";
 
 const EMOJI = ["🪄", "💐", "💍", "🥂", "💚", "✨", "🌸"];
@@ -41,16 +42,12 @@ export function Guestbook() {
 
   return (
     <section className="relative isolate flex w-full flex-col items-center">
-      <GhostFlower art="flower6" left="78.36%" top="80%" width={76.43} rotate={-21.09} />
+      <GhostFlower left="78.36%" top="80%" width={76.43} rotate={-21.09} />
 
-      <section className="relative z-10 w-full px-6 font-tnr text-ink">
-        <div className="text-center">
-          <h2 className="relative z-10 mb-5 text-center text-[20px] font-bold uppercase text-leaf md:text-[24px]">
-            <span>{t(ui.guestbook.title)}</span>
-          </h2>
-        </div>
+      <section className="relative z-10 w-full px-4 font-tnr text-ink sm:px-6">
+        <SectionTitle>{t(ui.guestbook.title)}</SectionTitle>
 
-        <form onSubmit={send} className="mx-auto mt-6 w-full max-w-full pr-2 md:max-w-[600px]">
+        <form onSubmit={send} className="mx-auto mt-8 w-full max-w-[600px] md:mt-10">
           <div className="mb-4">
             <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder={t(ui.guestbook.name)} className={field} />
           </div>
@@ -62,7 +59,7 @@ export function Guestbook() {
                 aria-label="Add emoji"
                 onClick={() => setMessage((m) => m + EMOJI[(m.length + 1) % EMOJI.length])}
                 className="rounded-lg p-2 text-base leading-none text-leaf transition-all duration-200 hover:scale-110"
-                style={{ backgroundColor: "rgba(94,129,60,0.1)" }}
+                style={{ backgroundColor: "color-mix(in srgb, var(--leaf) 8%, transparent)" }}
               >
                 🪄
               </button>
@@ -75,16 +72,16 @@ export function Guestbook() {
             <button
               type="submit"
               disabled={state === "sending"}
-              className="rounded-full bg-leaf px-6 py-2 text-sm font-semibold uppercase text-btn-text transition-transform hover:scale-105 disabled:cursor-not-allowed disabled:opacity-60"
+              className="invitation-star-control rounded-full px-6 py-2 text-sm font-semibold uppercase text-btn-text transition-transform hover:scale-105 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <span>{t(state === "sending" ? ui.guestbook.sending : ui.guestbook.send)}</span>
             </button>
           </div>
         </form>
 
-        <div className="mx-auto mt-8 max-h-[500px] w-full max-w-full space-y-3 overflow-y-auto pr-2 md:max-w-[600px]">
+        <div className="mx-auto mt-8 max-h-[500px] w-full max-w-[600px] space-y-3 overflow-y-auto empty:hidden">
           {wishes.map((w) => (
-            <div key={w.id} className="rounded-[6px] border p-4 text-sm" style={{ borderColor: "rgba(94,129,60,0.333)", backgroundColor: "rgba(94,129,60,0.06)" }}>
+            <div key={w.id} className="rounded-[6px] border p-4 text-sm" style={{ borderColor: "color-mix(in srgb, var(--antique-gold) 38%, transparent)", backgroundColor: "color-mix(in srgb, var(--leaf) 5%, transparent)" }}>
               <div className="flex items-start justify-between gap-3">
                 <span className="break-words font-semibold text-leaf">{w.name}</span>
                 <span className="shrink-0 text-xs opacity-70">{formatStamp(w.createdAt, lang)}</span>

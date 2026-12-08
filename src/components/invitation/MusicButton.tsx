@@ -14,17 +14,17 @@ const BARS = [
 export function MusicButton({ playing, onToggle }: { playing: boolean; onToggle: () => void }) {
   const { t } = useT();
   return (
-    <div className="pointer-events-auto absolute right-4 top-1/2 flex -translate-y-1/2">
+    <div className="pointer-events-none fixed inset-x-0 z-40 mx-auto flex w-full max-w-[var(--column)] justify-end px-4" style={{ bottom: "max(1.25rem, env(safe-area-inset-bottom))" }}>
       <button
         type="button"
         onClick={onToggle}
         aria-label={t(playing ? ui.music.on : ui.music.off)}
         aria-pressed={playing}
-        className="relative size-12 cursor-pointer rounded-full shadow-lg transition-all hover:scale-110 hover:shadow-xl focus:outline-none active:scale-95"
+        className="pointer-events-auto relative size-12 cursor-pointer rounded-full shadow-lg transition-all hover:scale-110 hover:shadow-xl focus:outline-none active:scale-95"
       >
         <div
           className={`absolute inset-0 rounded-full ${playing ? "animate-spin-cd" : ""}`}
-          style={{ background: "linear-gradient(to right bottom, rgba(94,129,60,0.8), rgb(94,129,60), rgba(94,129,60,0.867))" }}
+          style={{ background: "linear-gradient(to bottom right, var(--crimson), var(--deep-crimson))" }}
         >
           <div className="absolute inset-1 rounded-full border border-white/20" />
           <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-white/30 via-transparent to-transparent" />

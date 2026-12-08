@@ -6,7 +6,6 @@ import { readGuestFromUrl } from "./use-guest-name";
 /** Browser-side calls to the site's own API (src/app/api). */
 
 export type Wish = { id: number; name: string; message: string; createdAt: string };
-export type RsvpInput = { name: string; attending: boolean; guests: number };
 
 async function post(url: string, body: unknown): Promise<Response> {
   const res = await fetch(url, {
@@ -17,11 +16,6 @@ async function post(url: string, body: unknown): Promise<Response> {
   await res.text(); // always read the body so the connection is released
   if (!res.ok) throw new Error(`${url} failed with ${res.status}`);
   return res;
-}
-
-export async function submitRsvp(input: RsvpInput): Promise<void> {
-  // invitedAs = the name in a personal link (?to=Sokha), so the couple can match answers to invitations
-  await post("/api/rsvp", { ...input, invitedAs: readGuestFromUrl() });
 }
 
 // ---------------------------------------------------------------------------

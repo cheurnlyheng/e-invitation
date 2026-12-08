@@ -1,25 +1,19 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import type { Rsvp, Stats, Wish } from "@/server/store";
+import type { Stats, Wish } from "@/server/store";
 import { GuestLinks } from "./GuestLinks";
-import { Overview } from "./Overview";
-import { RsvpList } from "./RsvpList";
 import { WishList } from "./WishList";
 
-export type Summary = {
-  rsvps: Rsvp[];
+type Summary = {
   wishes: Wish[];
   stats: Stats;
-  totals: { yes: number; no: number; guestsAttending: number };
 };
 
 type Status = "loading" | "login" | "ready" | "unconfigured" | "nostorage" | "error";
-type Tab = "overview" | "rsvps" | "wishes" | "links";
+type Tab = "wishes" | "links";
 
 const TABS: { id: Tab; label: string }[] = [
-  { id: "overview", label: "Overview" },
-  { id: "rsvps", label: "RSVPs" },
   { id: "wishes", label: "Wishes" },
   { id: "links", label: "Links" },
 ];
@@ -70,7 +64,7 @@ function Login({ onDone }: { onDone: () => void }) {
   return (
     <form onSubmit={submit} className="mx-auto mt-24 w-full max-w-sm rounded-2xl border border-black/10 bg-white p-6 shadow-sm">
       <h1 className="text-lg font-semibold text-ink">Wedding dashboard</h1>
-      <p className="mt-1 text-sm text-ink/60">Enter the shared password to see RSVPs and wishes.</p>
+      <p className="mt-1 text-sm text-ink/60">Enter the shared password to manage wishes and guest links.</p>
       <input
         type="password"
         autoFocus
@@ -91,7 +85,7 @@ function Login({ onDone }: { onDone: () => void }) {
 export function AdminApp() {
   const [status, setStatus] = useState<Status>("loading");
   const [data, setData] = useState<Summary | null>(null);
-  const [tab, setTab] = useState<Tab>("overview");
+  const [tab, setTab] = useState<Tab>("wishes");
 
   const apply = useCallback((r: Result) => {
     if (r.data) setData(r.data);
@@ -135,7 +129,7 @@ export function AdminApp() {
   else if (status === "nostorage")
     body = (
       <Notice title="No database yet">
-        Add a Postgres database and set <code className="rounded bg-black/5 px-1">DATABASE_URL</code> so RSVPs and wishes can be saved.
+        Add a Postgres database and set <code className="rounded bg-black/5 px-1">DATABASE_URL</code> to save wishes and track guest links.
       </Notice>
     );
   else if (status === "error" || !data)
@@ -173,15 +167,12 @@ export function AdminApp() {
               className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium transition ${tab === t.id ? "bg-white text-leaf shadow-sm" : "text-ink/60 hover:text-ink"}`}
             >
               {t.label}
-              {t.id === "rsvps" && <span className="ml-1 text-xs opacity-60">{data.rsvps.length}</span>}
               {t.id === "wishes" && <span className="ml-1 text-xs opacity-60">{data.wishes.length}</span>}
             </button>
           ))}
         </nav>
 
         <div className="mt-5">
-          {tab === "overview" && <Overview data={data} onOpen={setTab} />}
-          {tab === "rsvps" && <RsvpList rsvps={data.rsvps} onDelete={(id) => change(`/api/admin/rsvps/${id}`, { method: "DELETE" })} />}
           {tab === "wishes" && (
             <WishList
               wishes={data.wishes}
@@ -189,7 +180,7 @@ export function AdminApp() {
               onDelete={(id) => change(`/api/admin/wishes/${id}`, { method: "DELETE" })}
             />
           )}
-          {tab === "links" && <GuestLinks data={data} />}
+          {tab === "links" && <GuestLinks guests={data.stats.byGuest} />}
         </div>
       </>
     );

@@ -34,8 +34,6 @@ export type GiftAccount = {
 export type ScheduleItem = {
   time: string;
   label: L10n;
-  /** Little illustrated medallion shown beside the time. */
-  icon?: "ring" | "drink" | "cake";
 };
 
 export type Person = {
@@ -104,10 +102,10 @@ export const invitation = {
     { time: "06:30", label: { km: "ពិធីសូត្រមន្ត", en: "Monks' blessing chant" } },
     { time: "08:00", label: { km: "ពិធីហែជំនូន", en: "Groom's procession" } },
     { time: "09:30", label: { km: "ពិធីកាត់សក់បង្កក់សិរី", en: "Hair-cutting ceremony" } },
-    { time: "10:30", label: { km: "ពិធីចងដៃ", en: "Hand-tying blessing" }, icon: "ring" },
+    { time: "10:30", label: { km: "ពិធីចងដៃ", en: "Hand-tying blessing" } },
     { time: "11:30", label: { km: "ពិធីសំពះផ្ទឹម", en: "Bridal chamber ceremony" } },
-    { time: "18:00", label: { km: "ទទួលភ្ញៀវ និងអាហារពេលល្ងាច", en: "Reception & dinner" }, icon: "drink" },
-    { time: "20:30", label: { km: "កាត់នំខេក និងរាំលេង", en: "Cake cutting & dancing" }, icon: "cake" },
+    { time: "18:00", label: { km: "ទទួលភ្ញៀវ និងអាហារពេលល្ងាច", en: "Reception & dinner" } },
+    { time: "20:30", label: { km: "កាត់នំខេក និងរាំលេង", en: "Cake cutting & dancing" } },
   ] satisfies ScheduleItem[],
 
   gifts: [

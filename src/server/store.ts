@@ -5,14 +5,13 @@ import type tls from "node:tls";
 import { Pool } from "pg";
 
 /**
- * Where RSVPs, wishes and visits are kept.
+ * Where wishes and visits are kept.
  *  - DATABASE_URL (or POSTGRES_URL) set  -> Postgres (Railway in production). Used on Vercel.
  *  - not set, and not in production      -> a JSON file in .data/, so the site and
  *                                           the dashboard work locally with no setup.
  *  - not set, in production              -> StorageNotConfigured (never lose guest data silently).
  */
 
-export type Rsvp = { id: number; name: string; attending: boolean; guests: number; invitedAs: string; createdAt: string };
 export type Wish = { id: number; name: string; message: string; hidden: boolean; createdAt: string };
 export type VisitKind = "view" | "open";
 export type Visit = { kind: VisitKind; visitor: string; guest: string; createdAt: string };
@@ -33,9 +32,6 @@ export class StorageNotConfigured extends Error {
 }
 
 export interface Store {
-  addRsvp(r: Omit<Rsvp, "id" | "createdAt">): Promise<void>;
-  listRsvps(): Promise<Rsvp[]>;
-  deleteRsvp(id: number): Promise<void>;
   addWish(w: Pick<Wish, "name" | "message">): Promise<Wish>;
   /** Newest first. Hidden wishes are only included when asked for (admin). */
   listWishes(opts?: { includeHidden?: boolean }): Promise<Wish[]>;
@@ -113,7 +109,6 @@ function pgStore(url: string): Store {
 
   const init = () =>
     (ready ??= (async () => {
-      await query(`CREATE TABLE IF NOT EXISTS rsvps (id SERIAL PRIMARY KEY, name TEXT NOT NULL, attending BOOLEAN NOT NULL, guests INT NOT NULL DEFAULT 0, invited_as TEXT NOT NULL DEFAULT '', created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
       await query(`CREATE TABLE IF NOT EXISTS wishes (id SERIAL PRIMARY KEY, name TEXT NOT NULL, message TEXT NOT NULL, hidden BOOLEAN NOT NULL DEFAULT false, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
       await query(`CREATE TABLE IF NOT EXISTS visits (id SERIAL PRIMARY KEY, kind TEXT NOT NULL, visitor TEXT NOT NULL, guest TEXT NOT NULL DEFAULT '', created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
       await query(`CREATE INDEX IF NOT EXISTS visits_created_idx ON visits (created_at)`);
@@ -126,19 +121,6 @@ function pgStore(url: string): Store {
   const wish = (r: Row): Wish => ({ id: Number(r.id), name: String(r.name), message: String(r.message), hidden: Boolean(r.hidden), createdAt: iso(r.created_at) });
 
   return {
-    async addRsvp(r) {
-      await init();
-      await query(`INSERT INTO rsvps (name, attending, guests, invited_as) VALUES ($1, $2, $3, $4)`, [r.name, r.attending, r.guests, r.invitedAs]);
-    },
-    async listRsvps() {
-      await init();
-      const rows = await query(`SELECT id, name, attending, guests, invited_as, created_at FROM rsvps ORDER BY created_at DESC`);
-      return rows.map((r) => ({ id: Number(r.id), name: String(r.name), attending: Boolean(r.attending), guests: Number(r.guests), invitedAs: String(r.invited_as), createdAt: iso(r.created_at) }));
-    },
-    async deleteRsvp(id) {
-      await init();
-      await query(`DELETE FROM rsvps WHERE id = $1`, [id]);
-    },
     async addWish(w) {
       await init();
       const rows = await query(`INSERT INTO wishes (name, message) VALUES ($1, $2) RETURNING id, name, message, hidden, created_at`, [w.name, w.message]);
@@ -174,7 +156,7 @@ function pgStore(url: string): Store {
 // Local JSON file (development only)
 // ---------------------------------------------------------------------------
 
-type FileData = { seq: number; rsvps: Rsvp[]; wishes: Wish[]; visits: Visit[] };
+type FileData = { seq: number; wishes: Wish[]; visits: Visit[] };
 
 function fileStore(): Store {
   const file = path.join(process.cwd(), ".data", "store.json");
@@ -184,7 +166,7 @@ function fileStore(): Store {
     try {
       return JSON.parse(await fs.readFile(file, "utf8")) as FileData;
     } catch {
-      return { seq: 0, rsvps: [], wishes: [], visits: [] };
+      return { seq: 0, wishes: [], visits: [] };
     }
   };
   // run read-modify-write one at a time so concurrent requests cannot clobber each other
@@ -202,9 +184,6 @@ function fileStore(): Store {
   const now = () => new Date().toISOString();
 
   return {
-    addRsvp: (r) => update((d) => void d.rsvps.push({ ...r, id: ++d.seq, createdAt: now() })),
-    listRsvps: async () => (await read()).rsvps.slice().reverse(),
-    deleteRsvp: (id) => update((d) => void (d.rsvps = d.rsvps.filter((r) => r.id !== id))),
     addWish: (w) =>
       update((d) => {
         const item: Wish = { ...w, id: ++d.seq, hidden: false, createdAt: now() };

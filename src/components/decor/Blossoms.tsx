@@ -12,7 +12,7 @@ function rng(seed: number) {
   };
 }
 
-const COLORS = ["#f2b8c6", "#5e813c", "#f7d9e0", "#a8c48a"];
+const COLORS = ["#d29b64", "#e6c185", "#b56866", "#f8dfab"];
 const PETALS = [0, 60, 120, 180, 240, 300];
 
 function makeBlossoms(count: number, seed: number) {
@@ -30,7 +30,7 @@ function makeBlossoms(count: number, seed: number) {
 /** Six-petal blossoms slowly falling and turning over the cover. Decorative only. */
 export function Blossoms({ count = 14, seed = 11 }: { count?: number; seed?: number }) {
   return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden" style={{ zIndex: 1 }} aria-hidden="true">
+    <div className="pointer-events-none absolute inset-0 z-[1] overflow-hidden motion-reduce:hidden" aria-hidden="true">
       {makeBlossoms(count, seed).map((b, i) => (
         <div
           key={i}

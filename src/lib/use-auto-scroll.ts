@@ -15,7 +15,7 @@ const DYNAMIC = "a, button, input, textarea, select, label, summary, iframe, vid
  *  - Tapping or clicking a plain part of the page (background, text, decoration) resumes it.
  *    Tapping something interactive does not: text boxes, buttons, links, the photo gallery
  *    (so a guest can type a wish or browse photos without the page sliding away).
- *  - It holds still while a pop-up (RSVP, gift box, photo viewer) is open.
+ *  - It holds still while a pop-up (gift box, photo viewer) is open.
  *  - It is skipped entirely for visitors who prefer reduced motion.
  */
 export function useAutoScroll(active: boolean, pxPerSecond = 51, startDelayMs = 1200) {

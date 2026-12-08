@@ -73,35 +73,37 @@ export function InfoSection() {
 
   return (
     <section className="relative isolate flex w-full flex-col items-center">
-      <GhostFlower art="flower6" left="10.33%" top="33%" width={76.43} rotate={-158.91} flipY />
-      <GhostFlower art="flower6" left="85.16%" top="81%" width={76.43} rotate={-21.09} />
-      <ParallaxFlower art="flower6" left="107%" top="40%" width={43.99} speed={0.07} />
-      <ParallaxFlower art="flower3" left="-4.5%" top="80%" width={42.86} rotate={4.817} flipX speed={-0.07} />
+      <GhostFlower left="10.33%" top="33%" width={76.43} rotate={-158.91} flipY />
+      <GhostFlower left="85.16%" top="81%" width={76.43} rotate={-21.09} />
+      <ParallaxFlower variety="peony" left="90%" top="40%" width={26} speed={0.07} />
+      <ParallaxFlower variety="ranunculus" left="8%" top="80%" width={22} rotate={5} flipX speed={-0.07} />
 
-      <div className="relative z-10 flex w-full max-w-[366px] flex-col items-center gap-[14px] px-4 md:max-w-[520px] md:gap-[20px] md:px-8">
+      <div className="relative z-10 flex w-full max-w-[400px] flex-col items-center gap-8 px-4 md:max-w-[520px] md:gap-10 md:px-8">
         <SectionTitle>{t(ui.info.title)}</SectionTitle>
 
-        <div className="relative grid w-full grid-cols-[1fr_auto_1fr] grid-rows-[repeat(4,auto)] justify-center gap-x-[14px] gap-y-[3px] text-center font-bask text-leaf">
-          <Parents person={groom} />
-          <div className="row-span-4 h-[50px] w-px shrink-0 self-center bg-leaf md:h-[60px]" />
-          <Parents person={bride} />
-        </div>
+        <div className="flex w-full flex-col items-center gap-[14px] md:gap-5">
+          <div className="relative grid w-full grid-cols-[1fr_auto_1fr] grid-rows-[repeat(4,auto)] justify-center gap-x-[14px] gap-y-[3px] text-center font-bask text-leaf">
+            <Parents person={groom} />
+            <div className="row-span-4 h-[50px] w-px shrink-0 self-center bg-leaf md:h-[60px]" />
+            <Parents person={bride} />
+          </div>
 
-        <div className="relative mx-auto flex flex-col gap-[3px] whitespace-pre-line text-center font-bask text-[16px] uppercase text-leaf md:max-w-[560px] md:text-[20px]">
-          <span>{t(ui.info.together)}</span>
-        </div>
+          <div className="relative mx-auto flex flex-col gap-[3px] whitespace-pre-line text-center font-bask text-[16px] uppercase text-leaf md:max-w-[560px] md:text-[20px]">
+            <span>{t(ui.info.together)}</span>
+          </div>
 
-        <div className="relative flex w-full min-w-0 flex-col items-center gap-3 text-center md:gap-4">
-          <h3 className={name}>{t(groom.fullName)}</h3>
-          <div className="text-[10px] uppercase md:text-[12px]" style={{ color: "#124d00", letterSpacing: "0.14em" }} />
-          <div className="font-amp text-[35px] leading-none text-leaf">&amp;</div>
-          <h3 className={name}>{t(bride.fullName)}</h3>
-          <div className="text-[10px] uppercase md:text-[12px]" style={{ color: "#124d00", letterSpacing: "0.14em" }} />
-        </div>
+          <div className="relative flex w-full min-w-0 flex-col items-center gap-3 text-center md:gap-4">
+            <h3 className={name}>{t(groom.fullName)}</h3>
+            <div className="text-[10px] uppercase md:text-[12px]" style={{ color: "var(--ink)", letterSpacing: "0.14em" }} />
+            <div className="font-amp text-[35px] leading-none text-leaf">&amp;</div>
+            <h3 className={name}>{t(bride.fullName)}</h3>
+            <div className="text-[10px] uppercase md:text-[12px]" style={{ color: "var(--ink)", letterSpacing: "0.14em" }} />
+          </div>
 
-        {invitation.events.map((e) => (
-          <EventBlock key={e.id} event={e} />
-        ))}
+          {invitation.events.map((e) => (
+            <EventBlock key={e.id} event={e} />
+          ))}
+        </div>
       </div>
     </section>
   );

@@ -113,7 +113,7 @@ function Lightbox({ index, onChange, onClose }: { index: number | null; onChange
                   aria-label={t(p.alt)}
                   onClick={() => onChange(i)}
                   className={`relative size-12 flex-shrink-0 overflow-hidden rounded-md transition-all duration-200 sm:size-16 sm:rounded-lg ${i === cur ? "scale-105 shadow-lg" : "opacity-60 hover:opacity-100"}`}
-                  style={i === cur ? { outline: "2px solid #5e813c", outlineOffset: 2 } : undefined}
+                  style={i === cur ? { outline: "2px solid var(--gold)", outlineOffset: 2 } : undefined}
                 >
                   <Image src={p.src} alt="" fill sizes="64px" className="object-cover" />
                 </button>
@@ -162,13 +162,13 @@ export function Gallery() {
   const btn = "absolute top-1/2 z-[200] hidden size-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white transition-colors hover:bg-black/70 md:flex";
 
   return (
-    <section className="relative isolate flex w-full flex-col items-center py-[35px]">
-      <GhostFlower art="flower6" left="10.44%" top="43%" width={76.43} rotate={-158.91} flipY />
+    <section className="relative isolate flex w-full flex-col items-center">
+      <GhostFlower left="10.44%" top="43%" width={76.43} rotate={-158.91} flipY />
 
-      <div className="relative z-10 flex w-full flex-col items-center px-6">
+      <div className="relative z-10 flex w-full flex-col items-center px-4 sm:px-6">
         <SectionTitle>{t(ui.gallery.title)}</SectionTitle>
 
-        <div data-no-autoscroll className="relative z-10 mt-[18px] w-full max-w-[334px] md:max-w-[560px]">
+        <div data-no-autoscroll className="relative z-10 mt-5 w-full max-w-[400px] md:max-w-[560px]">
           <div
             ref={stage}
             className="relative h-[340px] touch-pan-y select-none md:h-[520px]"

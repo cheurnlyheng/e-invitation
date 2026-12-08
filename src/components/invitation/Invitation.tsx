@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { MotionConfig } from "motion/react";
+import { Blossoms } from "@/components/decor/Blossoms";
 import { invitation } from "@/config/invitation";
 import { ui } from "@/config/strings";
-import { ART } from "@/components/decor/Flower";
 import { trackEvent } from "@/lib/api";
 import { useLang } from "@/lib/lang-store";
 import { useAutoScroll } from "@/lib/use-auto-scroll";
@@ -17,8 +17,7 @@ import { Header, HeroClipDefs } from "./Header";
 import { InfoSection } from "./InfoSection";
 import { LangSwitch } from "./LangSwitch";
 import { ReceptionInfo } from "./ReceptionInfo";
-import { Rsvp } from "./Rsvp";
-import { FloatingBar } from "./FloatingBar";
+import { MusicButton } from "./MusicButton";
 import { Schedule } from "./Schedule";
 import { Venue } from "./Venue";
 import { useT } from "./context";
@@ -65,28 +64,14 @@ function useMusic(src: string, volume: number) {
   return { element, playing, play, toggle };
 }
 
-/** Thank-you line and the big lotus that closes the page. */
+/** Thank-you line with the same foil crest as the cover. */
 function Closing() {
   const { t } = useT();
-  const a = ART.flower4Bottom;
   return (
-    <>
-      <span className="mx-auto flex flex-col items-center gap-1 whitespace-pre-line px-6 text-center font-roboto text-[11px] text-leaf md:max-w-[560px] md:text-[13px]">
-        <span>{t(ui.gift.note)}</span>
-      </span>
-      <div className="pointer-events-none relative z-[1] mt-[-24px] flex w-full justify-center overflow-hidden" style={{ aspectRatio: "441 / 300" }}>
-        <Image
-          src={a.src}
-          width={a.w}
-          height={a.h}
-          alt=""
-          aria-hidden="true"
-          unoptimized
-          className="mt-[10%] block h-auto w-[120.63%] max-w-none shrink-0 self-start object-contain"
-          style={{ transform: "scaleX(-1)", filter: "drop-shadow(rgba(18, 77, 0, 0.18) 3px 4px 3px)" }}
-        />
-      </div>
-    </>
+    <footer className="invitation-hero relative flex w-full flex-col items-center gap-5 px-9 pb-26 pt-10 text-center">
+      <Image src="/ornaments/crest.webp" width={600} height={722} alt="" unoptimized className="h-auto w-18" />
+      <p className="max-w-[460px] font-lora text-sm">{t(ui.gift.note)}</p>
+    </footer>
   );
 }
 
@@ -113,21 +98,20 @@ export function Invitation() {
       {music.element}
       <Cover opened={opened} onOpen={open} />
 
-      <main className="min-h-screen w-full" aria-hidden={!opened}>
-        <div className="flex w-full justify-center overflow-x-clip bg-white">
-          <div
-            className="relative isolate w-full max-w-[480px] overflow-hidden md:mx-auto md:max-w-[900px] md:border md:border-[#5e813c33]"
-            style={{ backgroundColor: "#fffbed", color: "#124d00" }}
-          >
+      <main className="relative isolate min-h-screen w-full" inert={!opened}>
+        <div aria-hidden="true" className="invitation-backdrop pointer-events-none fixed inset-0">
+          {opened && <Blossoms count={8} />}
+        </div>
+        <div className="relative flex w-full justify-center overflow-x-clip">
+          <div className="invitation-paper relative isolate w-full max-w-[var(--column)] overflow-hidden bg-paper text-ink">
             <div className="paper-grain pointer-events-none absolute inset-0 z-0 mix-blend-multiply" style={{ opacity: 0.5 }} />
             <HeroClipDefs />
 
-            <div className="relative z-10 flex flex-col items-center gap-[23px]">
-              <Header />
+            <div className="relative z-10 flex flex-col items-center gap-14 md:gap-18">
+              <Header opened={opened} />
               <InfoSection />
               <Gallery />
               <ReceptionInfo />
-              <Rsvp />
               <Venue />
               <Schedule />
               <Guestbook />
@@ -140,8 +124,8 @@ export function Invitation() {
 
       {opened && (
         <>
-          <LangSwitch className="fixed top-3 z-40 right-[max(0.75rem,calc((100vw_-_var(--column))/2_+_0.75rem))]" />
-          <FloatingBar playing={music.playing} onToggleMusic={music.toggle} />
+          <LangSwitch className="fixed top-5 z-40 right-[max(1.25rem,calc((100vw_-_var(--column))/2_+_1.25rem))]" />
+          <MusicButton playing={music.playing} onToggle={music.toggle} />
         </>
       )}
     </MotionConfig>

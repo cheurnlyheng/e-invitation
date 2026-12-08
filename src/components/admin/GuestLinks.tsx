@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import type { Summary } from "./AdminApp";
+import type { Stats } from "@/server/store";
 import { QrCardSheet, type CardTarget } from "./QrCardSheet";
 
 const KEY = "ei:admin:guests";
@@ -30,8 +30,8 @@ const subscribe = (cb: () => void) => {
   };
 };
 
-/** Make one link per guest (…/?to=Name) and see who has opened it and who has replied. */
-export function GuestLinks({ data }: { data: Summary }) {
+/** Make one link per guest and see who has opened it. */
+export function GuestLinks({ guests }: { guests: Stats["byGuest"] }) {
   const text = useSyncExternalStore(subscribe, read, () => "");
   const origin = useSyncExternalStore(subscribe, () => window.location.origin, () => "");
   const [copied, setCopied] = useState("");
@@ -44,12 +44,7 @@ export function GuestLinks({ data }: { data: Summary }) {
 
   const names = [...new Set(text.split("\n").map((n) => n.trim()).filter(Boolean))];
   const link = (name?: string) => (name ? `${origin}/?to=${encodeURIComponent(name)}` : origin + "/");
-  const opened = new Map(data.stats.byGuest.map((g) => [g.guest.toLowerCase(), g.opens]));
-  const replied = new Map<string, boolean>();
-  for (const r of data.rsvps) {
-    replied.set((r.invitedAs || r.name).toLowerCase(), r.attending);
-    replied.set(r.name.toLowerCase(), r.attending);
-  }
+  const opened = new Map(guests.map((g) => [g.guest.toLowerCase(), g.opens]));
 
   async function copy(id: string, value: string) {
     try {
@@ -90,15 +85,11 @@ export function GuestLinks({ data }: { data: Summary }) {
         <ul className="divide-y divide-black/5 overflow-hidden rounded-2xl border border-black/10 bg-white shadow-sm">
           {names.map((n) => {
             const opens = opened.get(n.toLowerCase());
-            const answer = replied.get(n.toLowerCase());
             return (
               <li key={n} className="px-4 py-3">
                 <div className="flex items-center gap-2">
                   <p className="min-w-0 flex-1 truncate font-medium">{n}</p>
                   <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs ${opens ? "bg-leaf/15 text-leaf" : "bg-black/5 text-ink/50"}`}>{opens ? `Opened${opens > 1 ? ` ×${opens}` : ""}` : "Not opened"}</span>
-                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs ${answer === undefined ? "bg-black/5 text-ink/50" : answer ? "bg-leaf/15 text-leaf" : "bg-red-100 text-red-700"}`}>
-                    {answer === undefined ? "No reply" : answer ? "Coming" : "Can't come"}
-                  </span>
                 </div>
                 <p className="mt-0.5 truncate text-xs text-ink/50">{link(n)}</p>
                 <div className="mt-2 flex gap-2">

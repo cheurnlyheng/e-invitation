@@ -1,16 +1,17 @@
 @import "tailwindcss";
 @import "./gift.css";
 
-/* ---------------------------------------------------------------------------
-   Theme tokens. Colours and type mirror the reference template; a restyle from
-   the real invitation design should only need this block, the fonts in
-   layout.tsx and the artwork in public/ref.
-   ------------------------------------------------------------------------- */
 :root {
-  --leaf: #5e813c;
-  --ink: #124d00;
-  --paper: #fffbed;
-  --btn-text: #fefbf4;
+  --leaf: #98183d;
+  --ink: #50202e;
+  --paper: #fff8ed;
+  --btn-text: #fffaef;
+  --gold: #eab66e;
+  --light-gold: #ffdf9c;
+  --antique-gold: #a7763f;
+  --crimson: #a01840;
+  --deep-crimson: #6e1230;
+  --embossed-stars: url("/ornaments/embossed-crimson-tile.webp");
   --column: 480px;
 }
 @media (min-width: 768px) {
@@ -59,45 +60,84 @@ body {
   background-size: 600px 600px;
 }
 
-/* --- Cover -------------------------------------------------------------- */
+.invitation-backdrop {
+  background: radial-gradient(ellipse at 50% 38%, #682d3d, #351421 80%);
+}
+
+.invitation-card-art {
+  isolation: isolate;
+}
+
+.invitation-card-art::before,
+.invitation-card-art::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  pointer-events: none;
+  content: "";
+}
+
+.invitation-card-art::before {
+  z-index: -1;
+  transform: translate(2px, 5px);
+  background: linear-gradient(100deg, #781634, #550d25 75%, #6d1730);
+  box-shadow: 0 2px 3px #270812, 0 17px 35px #22071099;
+}
+
+.invitation-card-art::after {
+  box-shadow: inset 0 1px 2px #d3896666, inset 1px 0 #d389664d, inset -1px -1px 2px #3f091e99;
+}
+
+.invitation-hero {
+  background-color: var(--crimson);
+  background-image:
+    radial-gradient(ellipse at 50% 36%, transparent 25%, #4b0b2352 100%),
+    var(--embossed-stars);
+  background-position: center, center top;
+  background-size: 100% 100%, clamp(72px, 9vw, 96px) auto;
+  background-repeat: no-repeat, repeat;
+  color: var(--light-gold);
+}
+
+.invitation-star-control {
+  --star-shade: #2f071d35;
+  background-color: var(--leaf);
+  background-image: linear-gradient(var(--star-shade), var(--star-shade)), var(--embossed-stars);
+  background-position: center, center;
+  background-size: 100% 100%, var(--star-tile-size, 54px) auto;
+  background-repeat: no-repeat, repeat;
+}
+
+button.invitation-star-control:enabled:hover {
+  --star-shade: #2f071d55;
+}
+
+.invitation-paper::before,
+.invitation-hero::before {
+  position: absolute;
+  inset: 8px;
+  border: 1px solid color-mix(in srgb, var(--antique-gold) 48%, transparent);
+  pointer-events: none;
+  content: "";
+}
+
+.invitation-hero::before {
+  inset: 13px;
+  border: 3px double var(--gold);
+}
+
 @keyframes ambient-fall {
   0% {
-    transform: translateY(-8vh) translateX(0) rotate(0deg);
+    transform: translateY(-8vh);
     opacity: 0;
-  }
-  10% {
-    opacity: 0.5;
   }
   50% {
     transform: translateY(48vh) translateX(var(--sway, 20px)) rotate(180deg);
-    opacity: 0.6;
-  }
-  92% {
-    opacity: 0.45;
+    opacity: 0.32;
   }
   100% {
-    transform: translateY(105vh) translateX(0) rotate(360deg);
+    transform: translateY(105vh) rotate(360deg);
     opacity: 0;
-  }
-}
-@keyframes seal-pulse {
-  0%,
-  100% {
-    transform: translate(-50%, -50%) scale(1);
-    box-shadow: 0 4px 20px var(--shadow-color);
-  }
-  50% {
-    transform: translate(-50%, -50%) scale(1.06);
-    box-shadow: 0 6px 35px var(--shadow-color);
-  }
-}
-@keyframes shine {
-  0% {
-    left: -100%;
-  }
-  50%,
-  100% {
-    left: 100%;
   }
 }
 
@@ -137,8 +177,7 @@ body {
   .animate-dance-1,
   .animate-dance-2,
   .animate-dance-3,
-  .animate-dance-4,
-  [style*="ambient-fall"] {
+  .animate-dance-4 {
     animation: none !important;
   }
 }

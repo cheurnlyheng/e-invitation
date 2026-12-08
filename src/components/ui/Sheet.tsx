@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useId, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Portal } from "./Portal";
 
 /**
  * Modal that slides up from the bottom on phones and centres on larger screens.
  * Closes on backdrop click, the X button and Escape. `tone="green"` is the
- * gift-box style (green title bar on cream); `light` is the plain RSVP card.
+ * gift-box style; `light` is used for the QR card.
  */
 export function Sheet({
   open,
@@ -38,6 +38,7 @@ export function Sheet({
   }, [open, onClose]);
 
   const green = tone === "green";
+  const titleId = useId();
 
   return (
     <Portal>
@@ -54,10 +55,11 @@ export function Sheet({
             <motion.div
               role="dialog"
               aria-modal="true"
-              className={`relative max-h-[90vh] w-full overflow-y-auto overscroll-contain shadow-2xl ${
+              aria-labelledby={titleId}
+              className={`relative w-full overflow-y-auto overscroll-contain shadow-2xl ${
                 green
-                  ? "max-w-lg rounded-t-[16px] bg-paper sm:max-w-xl sm:rounded-[16px]"
-                  : "max-w-[440px] rounded-t-[28px] bg-[#fffdf3] font-roboto sm:rounded-[28px]"
+                  ? "max-h-[calc(100dvh-0.75rem)] rounded-t-2xl bg-paper sm:max-h-[calc(100dvh-2rem)] sm:max-w-3xl sm:rounded-2xl"
+                  : "max-h-[90vh] max-w-[440px] rounded-t-[28px] bg-[#fffdf3] font-roboto sm:rounded-[28px]"
               }`}
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
@@ -65,15 +67,8 @@ export function Sheet({
               transition={{ type: "spring", damping: 32, stiffness: 320 }}
               onClick={(e) => e.stopPropagation()}
             >
-              <div className={green ? "bg-leaf px-6 pb-4 pt-6 text-center" : "px-6 pt-6"}>
-                <h3
-                  className={
-                    green
-                      ? "font-tnr text-[20px] font-bold uppercase text-white md:text-[24px]"
-                      : "pr-10 text-xl font-semibold text-ink"
-                  }
-                  style={green ? { textShadow: "1px 1px 2px rgba(0,0,0,0.2)" } : undefined}
-                >
+              <div className={green ? "invitation-star-control sticky top-0 z-20 px-14 py-5 [--star-tile-size:74px]" : "px-6 pt-6"}>
+                <h3 id={titleId} className={green ? "text-center font-tnr text-xl font-bold uppercase text-[var(--light-gold)] sm:text-2xl" : "pr-10 text-xl font-semibold text-ink"}>
                   {title}
                 </h3>
                 <button
@@ -82,14 +77,14 @@ export function Sheet({
                   onClick={onClose}
                   className={`absolute grid size-8 place-items-center rounded-full text-base leading-none transition ${
                     green
-                      ? "right-3 top-3 text-white/80 hover:bg-white/20 hover:text-white"
+                      ? "right-3 top-1/2 -translate-y-1/2 text-white/80 hover:bg-white/20 hover:text-white"
                       : "right-4 top-4 bg-black/5 text-ink/70 hover:bg-black/10"
                   }`}
                 >
                   ✕
                 </button>
               </div>
-              <div className={green ? "p-4 sm:p-6" : "px-6 pb-7 pt-4"}>{children}</div>
+              <div className={green ? "px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5 sm:px-6 sm:pb-6" : "px-6 pb-7 pt-4"}>{children}</div>
             </motion.div>
           </motion.div>
         )}

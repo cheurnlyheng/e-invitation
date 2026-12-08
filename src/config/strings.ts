@@ -33,32 +33,6 @@ export const ui = {
     seconds: { km: "វិនាទី", en: "sec" },
     today: { km: "ថ្ងៃមង្គលការបានមកដល់ហើយ!", en: "The big day is here!" },
     addToCalendar: { km: "បន្ថែមទៅប្រតិទិន", en: "Add to Calendar" },
-    confirm: { km: "បញ្ជាក់ការចូលរួម", en: "Confirm Attendance" },
-  },
-  rsvp: {
-    title: { km: "បញ្ជាក់ការចូលរួមរបស់អ្នក", en: "Confirm your attendance" },
-    intro: {
-      km: "ការមកចូលរួមរបស់លោកអ្នកគឺជាកិត្តិយសដ៏ធំសម្រាប់យើងខ្ញុំ",
-      en: "Your presence would be an honor. Please RSVP so we can prepare the warmest welcome for you.",
-    },
-    name: { km: "ឈ្មោះរបស់អ្នក", en: "Your name" },
-    namePh: { km: "បញ្ចូលឈ្មោះរបស់អ្នក", en: "Enter your name" },
-    question: { km: "តើអ្នកនឹងចូលរួមដែរឬទេ?", en: "Will you attend?" },
-    yes: { km: "ខ្ញុំនឹងចូលរួម", en: "I will attend" },
-    no: { km: "សុំទោស ខ្ញុំមិនអាចចូលរួមបានទេ", en: "Sorry, I can't make it" },
-    guests: { km: "ចំនួនភ្ញៀវ", en: "Number of guests" },
-    submit: { km: "បញ្ជាក់", en: "Confirm" },
-    sending: { km: "កំពុងផ្ញើ...", en: "Sending..." },
-    thanksYes: {
-      km: "សូមអរគុណ! យើងខ្ញុំរង់ចាំជួបលោកអ្នកនៅថ្ងៃមង្គលការ",
-      en: "Thank you! We can't wait to celebrate with you.",
-    },
-    thanksNo: {
-      km: "សូមអរគុណដែលបានប្រាប់យើងខ្ញុំ យើងនឹងនឹករលឹកលោកអ្នក",
-      en: "Thank you for letting us know. You will be missed.",
-    },
-    close: { km: "បិទ", en: "Close" },
-    error: { km: "មានបញ្ហា សូមព្យាយាមម្តងទៀត", en: "Something went wrong. Please try again." },
   },
   venue: {
     title: { km: "ទីតាំងពិធីជប់លៀង", en: "Wedding Reception Venue" },
@@ -86,6 +60,9 @@ export const ui = {
     copy: { km: "ចម្លង", en: "Copy" },
     copied: { km: "បានចម្លង", en: "Copied" },
     saveQr: { km: "រក្សាទុក QR", en: "Save QR" },
+    downloadQr: { km: "ទាញយក QR", en: "Download QR" },
+    openQr: { km: "បើករូបភាព", en: "Open image" },
+    saveQrFallback: { km: "សូមទាញយក QR ឬបើករូបភាពដើម្បីរក្សាទុក។", en: "Download the QR or open the image to save it." },
     close: { km: "បិទ", en: "Close" },
   },
   lightbox: {
