@@ -1,11 +1,11 @@
 import { guard, json, rateLimited, readJson, str } from "@/server/http";
 import { getStore } from "@/server/store";
 
-/** Wishes shown in the public guestbook (hidden ones are left out). */
+/** The three most recent visible wishes for the public guestbook. */
 export function GET() {
   return guard(async () => {
     const wishes = await getStore().listWishes();
-    return json({ wishes: wishes.map(({ id, name, message, createdAt }) => ({ id, name, message, createdAt })) });
+    return json({ wishes: wishes.slice(0, 3).map(({ id, name, message, createdAt }) => ({ id, name, message, createdAt })) });
   });
 }
 
