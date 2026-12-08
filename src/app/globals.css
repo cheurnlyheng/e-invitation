@@ -54,9 +54,9 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Soft watercolour-paper mottling, multiplied over the cream page colour. */
-.paper-grain {
-  background-image: url("/ref/paper-grain.svg");
+/* The cream colour and grain are combined in the tile. */
+.invitation-paper {
+  background-image: url("/ref/paper-grain.webp");
   background-size: 600px 600px;
 }
 

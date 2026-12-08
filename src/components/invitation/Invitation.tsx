@@ -122,7 +122,6 @@ export function Invitation() {
         </div>
         <div className="relative flex w-full justify-center overflow-x-clip">
           <div className="invitation-paper relative isolate w-full max-w-[var(--column)] overflow-hidden bg-paper text-ink">
-            <div className="paper-grain pointer-events-none absolute inset-0 z-0 mix-blend-multiply" style={{ opacity: 0.5 }} />
             <HeroClipDefs />
 
             <div className="relative z-10 flex flex-col items-center gap-14 md:gap-18">

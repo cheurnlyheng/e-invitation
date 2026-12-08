@@ -58,7 +58,8 @@ export function useAutoScroll(active: boolean, pxPerSecond = 51, startDelayMs = 
       const max = Math.max(0, root.scrollHeight - root.clientHeight);
       pos = Math.min(max, pos + (Math.min(now - last, 50) / 1000) * pxPerSecond);
       last = now;
-      window.scrollTo(0, pos);
+      const next = Math.round(pos);
+      if (next !== Math.round(actual)) window.scrollTo(0, next);
       if (pos >= max) return pause();
       raf = requestAnimationFrame(tick);
     };
