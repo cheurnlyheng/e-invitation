@@ -84,6 +84,17 @@ export function formatDate(s: string, lang: Lang): string {
     : `${wd}, ${mo} ${p.d}, ${p.y}`;
 }
 
+export function formatDateRange(start: string, end: string, lang: Lang): string {
+  if (start === end) return formatDate(start, lang);
+  const from = parseYmd(start);
+  const to = parseYmd(end);
+  if (from.y !== to.y || from.m !== to.m) return `${formatDate(start, lang)} – ${formatDate(end, lang)}`;
+
+  const month = MONTHS[lang][from.m - 1];
+  const days = `${num(from.d, lang)}–${num(to.d, lang)}`;
+  return lang === "km" ? `ថ្ងៃទី${days} ខែ${month} ឆ្នាំ${num(from.y, lang)}` : `${month} ${days}, ${from.y}`;
+}
+
 export function formatTime(hhmm: string, lang: Lang): string {
   const [h, m] = hhmm.split(":").map(Number);
   const h12 = h % 12 === 0 ? 12 : h % 12;

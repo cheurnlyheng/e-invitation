@@ -90,9 +90,9 @@ function Lightbox({ index, onChange, onClose }: { index: number | null; onChange
                 key={cur}
                 src={photos[cur].src}
                 alt={t(photos[cur].alt)}
-                width={1080}
-                height={1350}
-                sizes="(min-width: 640px) 700px, 90vw"
+                width={photos[cur].width}
+                height={photos[cur].height}
+                sizes="(min-width: 1056px) 928px, (min-width: 640px) calc(100vw - 128px), calc(100vw - 80px)"
                 className="max-h-full w-auto max-w-full select-none rounded-xl object-contain shadow-2xl sm:rounded-2xl"
                 onClick={(e) => e.stopPropagation()}
               />
@@ -198,6 +198,10 @@ export function Gallery() {
               {photos.map((p, i) => {
                 const d = (((i - index) % n) + n) % n;
                 const o = d >= n / 2 ? d - n : d;
+                // A wide photo fills the portrait slide by height and is then cropped on both sides.
+                const ratio = Math.max(0.8, p.width / p.height);
+                const mobileWidth = Math.ceil(340 * 0.92 * ratio);
+                const desktopWidth = Math.ceil(520 * 0.92 * ratio);
                 return (
                   <div
                     key={p.src}
@@ -220,7 +224,7 @@ export function Gallery() {
                       }
                     }}
                   >
-                    <Image src={p.src} alt="" fill sizes="(min-width: 768px) 420px, 260px" className="object-cover" draggable={false} priority={i < 2} />
+                    <Image src={p.src} alt="" fill sizes={`(min-width: 768px) ${desktopWidth}px, ${mobileWidth}px`} className="object-cover" draggable={false} priority={i < 2} />
                   </div>
                 );
               })}

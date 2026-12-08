@@ -2,7 +2,7 @@
 
 import { invitation, type ScheduleItem } from "@/config/invitation";
 import { ui } from "@/config/strings";
-import { num } from "@/lib/format";
+import { formatDate, num } from "@/lib/format";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { useT } from "./context";
 
@@ -28,20 +28,26 @@ function Row({ item, first, last }: { item: ScheduleItem; first: boolean; last: 
   );
 }
 
-/** Vertical timeline of the wedding day. */
+/** A separate timeline for each day of the wedding. */
 export function Schedule() {
-  const { t } = useT();
-  const items = invitation.schedule;
+  const { lang, t } = useT();
 
   return (
     <section className="relative isolate flex w-full flex-col items-center">
       <div className="relative z-10 flex w-full flex-col items-center gap-8 px-4 sm:px-6 md:gap-10">
         <SectionTitle>{t(ui.schedule.title)}</SectionTitle>
-        <ol className="relative mx-auto grid w-full max-w-[460px] grid-cols-[minmax(0,1fr)_16px_minmax(0,1.5fr)] items-center gap-x-4 gap-y-8 font-tnr md:grid-cols-[minmax(0,1fr)_16px_minmax(0,1fr)] md:gap-x-8 md:gap-y-10">
-          {items.map((item, i) => (
-            <Row key={item.time + i} item={item} first={i === 0} last={i === items.length - 1} />
-          ))}
-        </ol>
+        {invitation.schedule.map(({ date, items }, day) => (
+          <div key={date} className="w-full max-w-[460px] space-y-6 md:space-y-8">
+            <h3 className="text-center font-tnr text-base font-semibold text-leaf md:text-lg">
+              {t(ui.schedule.day)}{num(day + 1, lang)} · <time dateTime={date}>{formatDate(date, lang)}</time>
+            </h3>
+            <ol className="mx-auto grid grid-cols-[3.5rem_16px_minmax(0,1fr)] items-center gap-x-3 gap-y-8 font-tnr md:grid-cols-[5rem_16px_minmax(0,1fr)] md:gap-x-6 md:gap-y-10">
+              {items.map((item, i) => (
+                <Row key={item.time} item={item} first={i === 0} last={i === items.length - 1} />
+              ))}
+            </ol>
+          </div>
+        ))}
       </div>
     </section>
   );

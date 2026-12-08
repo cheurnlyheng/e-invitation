@@ -1,6 +1,6 @@
 import { invitation } from "@/config/invitation";
 import { ui } from "@/config/strings";
-import { formatDate } from "@/lib/format";
+import { formatDateRange } from "@/lib/format";
 import type { Lang } from "@/lib/i18n";
 import { PILL_PATH } from "@/lib/title-frame";
 
@@ -124,10 +124,9 @@ export type CardOptions = {
 /** Renders the card and returns it as a PNG data URL. */
 export async function renderCard({ url, guest = "", lang }: CardOptions): Promise<string> {
   const { groom, bride } = invitation.couple;
-  const first = invitation.events[0];
   const names = [groom.name[lang], bride.name[lang]];
   const eyebrow = ui.card.eyebrow[lang];
-  const date = formatDate(first.date, lang);
+  const date = formatDateRange(invitation.schedule[0].date, invitation.schedule[1].date, lang);
   const invites = ui.cover.invites[lang];
   const scan = ui.card.scan[lang];
 

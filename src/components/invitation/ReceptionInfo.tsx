@@ -14,8 +14,8 @@ import { useT } from "./context";
 function Countdown() {
   const { lang, t } = useT();
   const now = useNow();
-  const first = invitation.events[0];
-  const target = eventStart(first.date, first.time).getTime();
+  const first = invitation.schedule[0];
+  const target = eventStart(first.date, first.items[0].time).getTime();
 
   if (now !== null && now >= target) return <p>{t(ui.reception.today)}</p>;
 
@@ -32,10 +32,13 @@ function Countdown() {
   );
 }
 
-/** Monday-first month grid with the wedding day marked by a heart. */
+/** Monday-first month grid with the programme dates marked by hearts. */
 function Calendar({ date }: { date: string }) {
   const { lang } = useT();
   const ymd = parseYmd(date);
+  const weddingDays = invitation.schedule.map((day) => parseYmd(day.date))
+    .filter((day) => day.y === ymd.y && day.m === ymd.m)
+    .map((day) => day.d);
   const mondayFirst = [1, 2, 3, 4, 5, 6, 0].map((i) => WEEKDAYS_SHORT[lang][i]);
   const lead = (weekdayOf({ ...ymd, d: 1 }) + 6) % 7;
   const cells: (number | null)[] = [...Array<null>(lead).fill(null), ...Array.from({ length: daysInMonth(ymd) }, (_, i) => i + 1)];
@@ -56,7 +59,7 @@ function Calendar({ date }: { date: string }) {
         <div className="grid grid-cols-7 gap-y-0.5 px-1 py-2">
           {cells.map((d, i) => (
             <div key={i} className="flex h-[30px] items-center justify-center md:h-[34px]">
-              {d === ymd.d ? (
+              {d !== null && weddingDays.includes(d) ? (
                 <span className="relative grid size-[28px] place-items-center text-white">
                   <svg viewBox="0 0 24 24" className="absolute inset-0 size-full text-leaf" fill="currentColor" aria-hidden="true">
                     <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
@@ -74,14 +77,12 @@ function Calendar({ date }: { date: string }) {
   );
 }
 
-/** Reception details, welcome time, countdown, calendar and the add-to-calendar link. */
+/** Reception details, countdown, calendar and the add-to-calendar link. */
 export function ReceptionInfo() {
   const { lang, t } = useT();
-  const { events, couple, welcomeTime } = invitation;
+  const { events, couple } = invitation;
   const reception = events.find((e) => e.id === "reception") ?? events[events.length - 1];
   const heading = `${couple.groom.name[lang]} & ${couple.bride.name[lang]}`;
-  const label = "text-[11px] uppercase text-ink md:text-[13px]";
-  const time = "mt-1 text-[20px] font-semibold text-leaf";
 
   return (
     <section className="relative isolate flex w-full flex-col items-center">
@@ -103,17 +104,6 @@ export function ReceptionInfo() {
           </div>
           <DateBlock date={reception.date} />
 
-          <div className="mt-4 flex items-center justify-center gap-8">
-            <div className="flex flex-col items-center">
-              <span className={label}>{t(ui.reception.welcome)}</span>
-              <span className={time}>{formatTime(welcomeTime, lang)}</span>
-            </div>
-            <div className="flex flex-col items-center">
-              <span className={label}>{t(ui.reception.start)}</span>
-              <span className={time}>{formatTime(reception.time, lang)}</span>
-            </div>
-          </div>
-
           <div className="mt-4 flex flex-col items-center justify-center">
             <h2 className="text-[18px] uppercase text-ink md:text-[20px]">{t(ui.reception.countdown)}</h2>
             <div className="mt-2 text-center text-[18px] font-semibold text-ink md:text-[20px]">
@@ -121,7 +111,7 @@ export function ReceptionInfo() {
             </div>
           </div>
 
-          <Calendar date={events[0].date} />
+          <Calendar date={reception.date} />
 
           <button
             type="button"

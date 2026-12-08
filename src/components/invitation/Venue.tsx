@@ -1,17 +1,17 @@
 "use client";
 
-import { invitation } from "@/config/invitation";
+import { invitation, type EventInfo } from "@/config/invitation";
 import { ui } from "@/config/strings";
 import { ParallaxFlower } from "@/components/decor/Flower";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { useT } from "./context";
 
-/** Venue name, an embedded Google Map (no API key needed) and a directions link. */
+/** Venue details with a map and directions when a destination is configured. */
 export function Venue() {
   const { t } = useT();
-  const reception = invitation.events.find((e) => e.mapQuery);
-  if (!reception?.mapQuery) return null;
-  const q = encodeURIComponent(reception.mapQuery);
+  const reception: EventInfo | undefined = invitation.events.find((e) => e.id === "reception");
+  if (!reception) return null;
+  const q = reception.mapQuery && encodeURIComponent(reception.mapQuery);
 
   return (
     <section className="relative isolate flex w-full flex-col items-center">
@@ -29,7 +29,7 @@ export function Venue() {
           </div>
         </div>
 
-        <div className="relative flex w-full flex-col items-center gap-4 md:gap-5">
+        {q && <div className="relative flex w-full flex-col items-center gap-4 md:gap-5">
           <iframe
             title={t(reception.venue)}
             src={`https://www.google.com/maps?q=${q}&output=embed`}
@@ -49,7 +49,7 @@ export function Venue() {
             </svg>
             <span>{t(ui.venue.directions)}</span>
           </a>
-        </div>
+        </div>}
       </section>
     </section>
   );

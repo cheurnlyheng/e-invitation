@@ -4,7 +4,7 @@ import Image from "next/image";
 import { invitation } from "@/config/invitation";
 import { ui } from "@/config/strings";
 import { Blossoms } from "@/components/decor/Blossoms";
-import { formatDate } from "@/lib/format";
+import { formatDateRange } from "@/lib/format";
 import { HERO_CLIP_PATH } from "./hero-clip";
 import { useT } from "./context";
 
@@ -35,7 +35,9 @@ export function Header({ opened }: { opened: boolean }) {
         <h1 className="mt-3 font-names text-[clamp(2rem,8vw,4rem)] leading-tight km:leading-relaxed">
           {t(groom.name)} <span className="font-amp">&amp;</span> {t(bride.name)}
         </h1>
-        <p className="mt-2 font-lora text-sm sm:text-base">{formatDate(invitation.events[0].date, lang)}</p>
+        <p className="mt-2 font-lora text-sm sm:text-base">
+          {formatDateRange(invitation.schedule[0].date, invitation.schedule[1].date, lang)}
+        </p>
 
         <div className="relative mt-7 aspect-[724/1142] w-full max-w-[385px]">
           <div className="absolute inset-0" style={{ clipPath: `url(#${CLIP_ID})` }}>

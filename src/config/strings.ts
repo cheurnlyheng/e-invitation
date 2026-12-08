@@ -24,8 +24,6 @@ export const ui = {
   reception: {
     title: { km: "ព័ត៌មានពិធីជប់លៀង", en: "Reception Info" },
     takePlace: { km: "ពិធីជប់លៀងប្រព្រឹត្តទៅនៅម៉ោង៖", en: "The reception will take place at:" },
-    welcome: { km: "ទទួលភ្ញៀវ", en: "Welcome" },
-    start: { km: "ចាប់ផ្តើមពិធី", en: "Reception" },
     countdown: { km: "រាប់ថយក្រោយ", en: "Countdown" },
     days: { km: "ថ្ងៃ", en: "days" },
     hours: { km: "ម៉ោង", en: "hours" },
@@ -38,7 +36,10 @@ export const ui = {
     title: { km: "ទីតាំងពិធីជប់លៀង", en: "Wedding Reception Venue" },
     directions: { km: "ចង្អុលផ្លូវ", en: "Get directions" },
   },
-  schedule: { title: { km: "កម្មវិធីថ្ងៃមង្គលការ", en: "Wedding Day Schedule" } },
+  schedule: {
+    title: { km: "កម្មវិធីថ្ងៃមង្គលការ", en: "Wedding Schedule" },
+    day: { km: "កម្មវិធីទី", en: "Day " },
+  },
   guestbook: {
     title: { km: "សៀវភៅជូនពរ", en: "Guestbook" },
     name: { km: "បញ្ចូលឈ្មោះរបស់អ្នក*", en: "Enter your name*" },
@@ -53,10 +54,6 @@ export const ui = {
     title: { km: "ចំណងដៃ", en: "Gift Box" },
     open: { km: "បើកប្រអប់អំណោយ", en: "Open gift box" },
     tap: { km: "ចុចដើម្បីបើក", en: "Tap to open" },
-    note: {
-      km: "ការមកចូលរួមរបស់លោកអ្នក គឺជាអំណោយដ៏មានតម្លៃបំផុតសម្រាប់យើងខ្ញុំ!",
-      en: "Your presence would be the greatest gift we could receive!",
-    },
     copy: { km: "ចម្លង", en: "Copy" },
     copied: { km: "បានចម្លង", en: "Copied" },
     saveQr: { km: "រក្សាទុក QR", en: "Save QR" },
@@ -65,6 +62,18 @@ export const ui = {
     openQr: { km: "បើករូបភាព", en: "Open image" },
     saveQrFallback: { km: "សូមទាញយក QR ឬបើករូបភាពដើម្បីរក្សាទុក។", en: "Download the QR or open the image to save it." },
     close: { km: "បិទ", en: "Close" },
+  },
+  closing: {
+    thanksTitle: { km: "សេចក្តីថ្លែងអំណរគុណ", en: "With Gratitude" },
+    thanks: {
+      km: "សូមថ្លែងអំណរគុណយ៉ាងជ្រាលជ្រៅ ចំពោះការអញ្ជើញចូលរួមជាភ្ញៀវកិត្តិយសក្នុងពិធីរៀបអាពាហ៍ពិពាហ៍ កូនប្រុស-កូនស្រីរបស់យើងខ្ញុំ។ យើងខ្ញុំសូមគោរពជូនពរដល់ភ្ញៀវកិត្តិយសទាំងអស់ សូមប្រកបតែភាពសុខដុម ចម្រុងចម្រើន និងសុភមង្គលក្នុងក្រុមគ្រួសារជានិច្ចនិរន្តរ៍។",
+      en: "We extend our deepest gratitude to you for joining us as honored guests at the wedding of our son and daughter. We wish you and your families lasting harmony, prosperity, and happiness.",
+    },
+    apologyTitle: { km: "លិខិតសូមអភ័យទោស", en: "A Note from Our Families" },
+    apology: {
+      km: "យើងខ្ញុំជាមាតា បិតា កូនប្រុស-កូនស្រី សូមអភ័យទោសក្នុងករណីពុំបានជូនសំបុត្រអញ្ជើញដោយផ្ទាល់។ សូម ឯកឧត្តម លោកឧកញ៉ា លោកជំទាវ លោក លោកស្រី អ្នកនាង កញ្ញា អញ្ជើញចូលរួមជាអធិបតី និងជាភ្ញៀវកិត្តិយសក្នុង ពិធីរៀបអាពាហ៍ពិពាហ៍កូនប្រុស-កូនស្រី របស់យើងខ្ញុំដោយមេត្រីភាព។",
+      en: "We, the parents and the couple, kindly ask your understanding if we were unable to deliver your invitation in person. We warmly invite you to join us as distinguished and honored guests as we celebrate our children’s wedding.",
+    },
   },
   lightbox: {
     close: { km: "បិទ", en: "Close lightbox" },

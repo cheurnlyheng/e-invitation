@@ -9,6 +9,7 @@ import {
   The_Nautigal,
   Whisper,
 } from "next/font/google";
+import { invitation } from "@/config/invitation";
 import "./globals.css";
 
 // Latin faces are the same families the reference template uses. Khmer glyphs
@@ -24,7 +25,7 @@ const moul = Moul({ weight: "400", subsets: ["khmer", "latin"], variable: "--fon
 const fontVars = [carattere, msMadi, lora, nautigal, whisper, roboto, battambang, moul].map((f) => f.variable).join(" ");
 
 export const metadata: Metadata = {
-  title: "Dara & Sreyneang — សិរីមង្គលអាពាហ៍ពិពាហ៍",
+  title: `${invitation.couple.groom.name.en} & ${invitation.couple.bride.name.en} — សិរីមង្គលអាពាហ៍ពិពាហ៍`,
   description: "Wedding invitation · សំបុត្រអញ្ជើញអាពាហ៍ពិពាហ៍",
 };
 

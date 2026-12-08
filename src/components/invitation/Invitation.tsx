@@ -65,9 +65,22 @@ function useMusic(src: string, volume: number) {
 
 function Closing() {
   const { t } = useT();
+  const { thanksTitle, thanks, apologyTitle, apology } = ui.closing;
   return (
-    <footer className="invitation-hero relative flex w-full flex-col items-center px-9 pb-26 pt-25 text-center">
-      <p className="max-w-[460px] font-lora text-sm">{t(ui.gift.note)}</p>
+    <footer className="invitation-hero relative flex w-full flex-col items-center gap-12 px-8 pb-20 pt-16 text-center sm:px-12 md:gap-14 md:py-20">
+      {[[thanksTitle, thanks], [apologyTitle, apology]].map(([title, message]) => (
+        <div key={title.en} className="w-full max-w-[520px]">
+          <h2 className="font-tnr text-xl font-semibold leading-relaxed km:font-names km:font-normal md:text-2xl">
+            {t(title)}
+          </h2>
+          <div aria-hidden="true" className="mx-auto my-4 flex w-32 items-center gap-2 text-[var(--gold)]">
+            <span className="h-px flex-1 bg-linear-to-r from-transparent to-current" />
+            <span className="size-1.5 rotate-45 bg-current" />
+            <span className="h-px flex-1 bg-linear-to-r from-current to-transparent" />
+          </div>
+          <p className="font-lora text-sm leading-[1.9] md:text-base md:leading-[1.9]">{t(message)}</p>
+        </div>
+      ))}
     </footer>
   );
 }
