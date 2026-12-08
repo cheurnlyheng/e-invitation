@@ -29,6 +29,7 @@ export type GiftAccount = {
   accountNumber: string;
   /** KHQR / payment QR image from the bank app, e.g. "/gift/aba-qr.png". */
   qr?: string;
+  mock?: boolean;
 };
 
 export type ScheduleItem = {
@@ -115,7 +116,8 @@ export const invitation = {
       bank: "ABA Bank",
       accountName: "SOK DARA",
       accountNumber: "000 000 000",
-      qr: "/gift/qr-placeholder.svg",
+      qr: "/gift/aba-qr.png",
+      mock: true,
     },
     {
       id: "acleda",
@@ -123,6 +125,8 @@ export const invitation = {
       bank: "ACLEDA Bank",
       accountName: "CHEA SREYNEANG",
       accountNumber: "0000 0000 0000 00",
+      qr: "/gift/acleda-qr.png",
+      mock: true,
     },
   ] satisfies GiftAccount[],
 

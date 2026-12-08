@@ -60,6 +60,7 @@ export const ui = {
     copy: { km: "ចម្លង", en: "Copy" },
     copied: { km: "បានចម្លង", en: "Copied" },
     saveQr: { km: "រក្សាទុក QR", en: "Save QR" },
+    mockQr: { km: "កូដ QR សម្រាប់សាកល្បងប៉ុណ្ណោះ។ សូមកុំប្រើដើម្បីផ្ទេរប្រាក់។", en: "Demo QR codes. Please do not send money." },
     downloadQr: { km: "ទាញយក QR", en: "Download QR" },
     openQr: { km: "បើករូបភាព", en: "Open image" },
     saveQrFallback: { km: "សូមទាញយក QR ឬបើករូបភាពដើម្បីរក្សាទុក។", en: "Download the QR or open the image to save it." },

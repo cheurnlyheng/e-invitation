@@ -180,6 +180,9 @@ export function GiftBox() {
       </div>
 
       <Sheet open={open} onClose={() => setOpen(false)} title={t(ui.gift.title)} closeLabel={t(ui.gift.close)} tone="green">
+        {invitation.gifts.some((account) => account.mock) && (
+          <p className="mb-4 text-center text-sm font-medium text-ink">{t(ui.gift.mockQr)}</p>
+        )}
         <div className="grid gap-5 font-roboto text-ink sm:grid-cols-2">
           {invitation.gifts.map((a) => (
             <Account key={a.id} a={a} />
