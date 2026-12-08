@@ -114,9 +114,11 @@ export async function renderCard({ url, guest = "", lang }: CardOptions): Promis
   const scan = ui.card.scan[lang];
 
   const f = fonts();
-  const [tile, roses] = await Promise.all([
+  const [tile, roses, peony, ranunculus] = await Promise.all([
     loadImage("/ornaments/embossed-crimson-tile.webp"),
     loadImage("/ornaments/rose-spray.webp"),
+    loadImage("/ornaments/side-peony.webp"),
+    loadImage("/ornaments/side-ranunculus.webp"),
   ]);
   await loadFonts(f, [...names, eyebrow, date, invites, scan, guest, "&"].join(" "));
 
@@ -136,6 +138,13 @@ export async function renderCard({ url, guest = "", lang }: CardOptions): Promis
   shade.addColorStop(1, `${SHADOW}b3`);
   ctx.fillStyle = shade;
   ctx.fillRect(0, 0, CARD_W, CARD_H);
+
+  ctx.save();
+  ctx.globalAlpha = 0.24;
+  ctx.drawImage(peony, 840, 75, 420, 420 * peony.naturalHeight / peony.naturalWidth);
+  ctx.drawImage(ranunculus, -75, 1475, 340, 340 * ranunculus.naturalHeight / ranunculus.naturalWidth);
+  ctx.restore();
+
   ctx.strokeStyle = GOLD;
   ctx.lineWidth = 4;
   ctx.strokeRect(32, 32, CARD_W - 64, CARD_H - 64);
