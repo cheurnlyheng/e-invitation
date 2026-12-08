@@ -24,7 +24,7 @@ Section positions match the reference template exactly at phone width (measured 
 Sign in with one shared password. It shows:
 
 - **Wishes:** hide a wish from the public guestbook (it stays here) or delete it; download CSV.
-- **Links:** type your guest list, get one personal link per guest (`/?to=Name`), and see who has opened theirs. Each guest (and the general link) has a **QR card** button: it shows a card with the wedding artwork, the couple's names, the date, the guest's name and a QR code for that link, in Khmer or English, with a **Save to Photos** button on phones (it opens the share menu; choose Save Image to put the card in the photo gallery) and a **Download PNG** button (1200x2150, ready to send in a chat or print). You can also press and hold the card and choose Add to Photos. The QR points at the address you opened the dashboard from, so make the cards from the live site, not localhost.
+- **Links:** type your guest list, get one personal link per guest (`/?to=Name`), and see who has opened theirs. Each guest (and the general link) has a **QR card** button: it shows a card with the wedding artwork, the couple's names, the date, the guest's name and a QR code for that link, in Khmer or English, with a **Save to Photos** button on phones (it opens the share menu; choose Save Image to put the card in the photo gallery) and a **Download PNG** button (1440x2160, ready to send in a chat or print). You can also press and hold the card and choose Add to Photos. The QR points at the address you opened the dashboard from, so make the cards from the live site, not localhost.
 
 The dashboard is not linked from the invitation and is excluded from search engines (`robots.txt`).
 
