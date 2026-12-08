@@ -24,7 +24,7 @@ Section positions match the reference template exactly at phone width (measured 
 Sign in with one shared password. It shows:
 
 - **Wishes:** hide a wish from the public guestbook (it stays here) or delete it; download CSV.
-- **Links:** type your guest list, get one personal link per guest (`/?to=Name`), and see who has opened theirs. Each guest (and the general link) has a **QR card** button: it shows a card with the wedding artwork, the couple's names, the date, the guest's name and a QR code for that link, in Khmer or English, with a **Save to Photos** button on phones (it opens the share menu; choose Save Image to put the card in the photo gallery) and a **Download PNG** button (1440x2160, ready to send in a chat or print). You can also press and hold the card and choose Add to Photos. The QR points at the address you opened the dashboard from, so make the cards from the live site, not localhost.
+- **Links:** type your guest list, get one personal link per guest (`/?to=Name`). Each guest (and the general link) has a **QR card** button: it shows a card with the wedding artwork, the couple's names, the date, the guest's name and a QR code for that link, in Khmer or English, with a **Save to Photos** button on phones (it opens the share menu; choose Save Image to put the card in the photo gallery) and a **Download PNG** button (1440x2160, ready to send in a chat or print). Choose a language and select **Prepare all QR cards**, then **Download ZIP** to save a PNG for each guest at once. You can also press and hold the card and choose Add to Photos. The QR points at the address you opened the dashboard from, so make the cards from the live site, not localhost.
 
 The dashboard is not linked from the invitation and is excluded from search engines (`robots.txt`).
 
@@ -59,7 +59,7 @@ Copy `.env.example` to `.env.local` for local work; set the same names in Vercel
 
 | To change | Edit |
 | --- | --- |
-| Names, parents, dates, venues, schedule, bank accounts, photos, music | `src/config/invitation.ts` |
+| Names, parents, dates, venues, schedule, gift QR, photos, music | `src/config/invitation.ts` |
 | Fixed wording (buttons, headings) in Khmer and English | `src/config/strings.ts` |
 | Colours | CSS variables at the top of `src/app/globals.css` |
 | Fonts | `src/app/layout.tsx` and the `--font-*` tokens in `globals.css` |
@@ -72,7 +72,7 @@ Copy `.env.example` to `.env.local` for local work; set the same names in Vercel
 
 - **`public/ref/` is the reference template's artwork and stock photos** (flowers, medallions, gift box, the 10 couple photos). They are ChungDoi's assets and are here only as stand-ins. **Replace them with your own before the link goes to guests.**
 - Names, date, venue and bank details in `invitation.ts` are fake. The Khmer wording is a draft and needs a native speaker's proofread.
-- `public/audio/placeholder.wav` is a synthesised tune; add the real song. `public/gift/qr-placeholder.svg` stands in for the real KHQR image.
+- `public/audio/placeholder.wav` is a synthesised tune; add the real song. Set `invitation.gift.qr` to the shared KHQR image and set `mock` to `false` when it is ready.
 - The paper texture (`public/ref/paper-grain.svg`) is generated, not the template's own.
 - The dashboard is in English only.
 

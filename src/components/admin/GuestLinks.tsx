@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import type { Stats } from "@/server/store";
+import type { Lang } from "@/lib/i18n";
+import { QrCardBatch } from "./QrCardBatch";
 import { QrCardSheet, type CardTarget } from "./QrCardSheet";
 
 const KEY = "ei:admin:guests";
@@ -30,13 +31,14 @@ const subscribe = (cb: () => void) => {
   };
 };
 
-/** Make one link per guest and see who has opened it. */
-export function GuestLinks({ guests }: { guests: Stats["byGuest"] }) {
+/** Make one link and QR card per guest. */
+export function GuestLinks() {
   const text = useSyncExternalStore(subscribe, read, () => "");
   const origin = useSyncExternalStore(subscribe, () => window.location.origin, () => "");
   const [copied, setCopied] = useState("");
   const [card, setCard] = useState<CardTarget | null>(null);
   const [cardOpen, setCardOpen] = useState(false);
+  const [batchLang, setBatchLang] = useState<Lang>("km");
   const showCard = (guest: string, url: string) => {
     setCard({ guest, url });
     setCardOpen(true);
@@ -44,7 +46,7 @@ export function GuestLinks({ guests }: { guests: Stats["byGuest"] }) {
 
   const names = [...new Set(text.split("\n").map((n) => n.trim()).filter(Boolean))];
   const link = (name?: string) => (name ? `${origin}/?to=${encodeURIComponent(name)}` : origin + "/");
-  const opened = new Map(guests.map((g) => [g.guest.toLowerCase(), g.opens]));
+  const cards = names.map((guest) => ({ guest, url: link(guest) }));
 
   async function copy(id: string, value: string) {
     try {
@@ -60,7 +62,7 @@ export function GuestLinks({ guests }: { guests: Stats["byGuest"] }) {
     <div className="space-y-4">
       <section className="rounded-2xl border border-black/10 bg-white p-4 shadow-sm">
         <h2 className="text-sm font-semibold">Guest list</h2>
-        <p className="mt-0.5 text-xs text-ink/55">One name per line. Each guest gets their own link; their name shows on the cover and you can see who opened it.</p>
+        <p className="mt-0.5 text-xs text-ink/55">Enter one name per line to create personalized links and QR cards.</p>
         <textarea
           value={text}
           onChange={(e) => write(e.target.value)}
@@ -79,30 +81,42 @@ export function GuestLinks({ guests }: { guests: Stats["byGuest"] }) {
             QR card for the general link
           </button>
         </div>
+        {names.length > 0 && (
+          <div className="mt-4 border-t border-black/10 pt-4">
+            <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
+              <label className="flex min-h-8 items-center gap-2 text-sm">
+                Card language
+                <select
+                  value={batchLang}
+                  onChange={(e) => setBatchLang(e.target.value === "en" ? "en" : "km")}
+                  className="rounded-md border border-black/15 bg-white px-2 py-1 text-ink"
+                >
+                  <option value="km">ខ្មែរ</option>
+                  <option value="en">English</option>
+                </select>
+              </label>
+              <QrCardBatch key={JSON.stringify([origin, batchLang, names])} cards={cards} lang={batchLang} />
+            </div>
+          </div>
+        )}
       </section>
 
       {names.length > 0 && (
         <ul className="divide-y divide-black/5 overflow-hidden rounded-2xl border border-black/10 bg-white shadow-sm">
-          {names.map((n) => {
-            const opens = opened.get(n.toLowerCase());
-            return (
-              <li key={n} className="px-4 py-3">
-                <div className="flex items-center gap-2">
-                  <p className="min-w-0 flex-1 truncate font-medium">{n}</p>
-                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs ${opens ? "bg-leaf/15 text-leaf" : "bg-black/5 text-ink/50"}`}>{opens ? `Opened${opens > 1 ? ` ×${opens}` : ""}` : "Not opened"}</span>
-                </div>
-                <p className="mt-0.5 truncate text-xs text-ink/50">{link(n)}</p>
-                <div className="mt-2 flex gap-2">
-                  <button type="button" onClick={() => copy(n, link(n))} className="rounded-full bg-white px-3 py-1 text-xs text-leaf ring-1 ring-leaf/40 hover:bg-leaf/10">
-                    {copied === n ? "Copied" : "Copy link"}
-                  </button>
-                  <button type="button" onClick={() => showCard(n, link(n))} className="rounded-full bg-leaf px-3 py-1 text-xs font-medium text-white hover:brightness-110">
-                    QR card · PNG
-                  </button>
-                </div>
-              </li>
-            );
-          })}
+          {cards.map(({ guest, url }) => (
+            <li key={guest} className="px-4 py-3">
+              <p className="truncate font-medium">{guest}</p>
+              <p className="mt-0.5 truncate text-xs text-ink/50">{url}</p>
+              <div className="mt-2 flex gap-2">
+                <button type="button" onClick={() => copy(guest, url)} className="rounded-full bg-white px-3 py-1 text-xs text-leaf ring-1 ring-leaf/40 hover:bg-leaf/10">
+                  {copied === guest ? "Copied" : "Copy link"}
+                </button>
+                <button type="button" onClick={() => showCard(guest, url)} className="rounded-full bg-leaf px-3 py-1 text-xs font-medium text-white hover:brightness-110">
+                  QR card · PNG
+                </button>
+              </div>
+            </li>
+          ))}
         </ul>
       )}
 

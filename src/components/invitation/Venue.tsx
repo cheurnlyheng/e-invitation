@@ -23,8 +23,7 @@ export function Venue() {
           <div className="mx-auto mt-8 max-w-[250px] whitespace-pre-line text-center font-roboto text-[12px] leading-relaxed text-ink md:mt-10 md:max-w-[440px] md:text-[14px]">
             <span>
               {t(reception.venue)}
-              {"\n"}
-              {t(reception.address)}
+              {reception.address && `\n${t(reception.address)}`}
             </span>
           </div>
         </div>

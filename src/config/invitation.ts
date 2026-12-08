@@ -2,9 +2,7 @@ import type { L10n } from "@/lib/i18n";
 
 /**
  * Everything that changes from wedding to wedding lives in this file.
- * All names, dates, venues and bank details below are PLACEHOLDERS, and the
- * photos / artwork in public/ref are temporary stand-ins from the reference
- * template that must be replaced before the link is shared publicly.
+ * The gift QR is a demo until the couple supplies their shared payment code.
  * Khmer text is a draft and should be proofread by a native speaker.
  */
 
@@ -16,20 +14,9 @@ export type EventInfo = {
   time: string;
   durationMin: number;
   venue: L10n;
-  address: L10n;
-  /** Google Maps search text; omit to hide the map for this event. */
+  address?: L10n;
+  /** Google Maps coordinates or search text. */
   mapQuery?: string;
-};
-
-export type GiftAccount = {
-  id: string;
-  label: L10n;
-  bank: string;
-  accountName: string;
-  accountNumber: string;
-  /** KHQR / payment QR image from the bank app, e.g. "/gift/aba-qr.png". */
-  qr?: string;
-  mock?: boolean;
 };
 
 export type ScheduleItem = {
@@ -107,7 +94,6 @@ export const invitation = {
       time: ceremonyTime,
       durationMin: 300,
       venue: familyHome,
-      address: { km: "ក្រុងភ្នំពេញ", en: "Phnom Penh" },
     },
     {
       id: "reception",
@@ -116,10 +102,7 @@ export const invitation = {
       time: receptionTime,
       durationMin: 240,
       venue: familyHome,
-      address: {
-        km: "ក្រុងភ្នំពេញ ព្រះរាជាណាចក្រកម្ពុជា",
-        en: "Phnom Penh, Cambodia",
-      },
+      mapQuery: "11.3046909,104.9686605",
     },
   ] satisfies EventInfo[],
 
@@ -153,26 +136,10 @@ export const invitation = {
     },
   ] satisfies [ScheduleDay, ScheduleDay],
 
-  gifts: [
-    {
-      id: "aba",
-      label: { km: "កូនកំលោះ", en: "Groom" },
-      bank: "ABA Bank",
-      accountName: "SOK DARA",
-      accountNumber: "000 000 000",
-      qr: "/gift/aba-qr.png",
-      mock: true,
-    },
-    {
-      id: "acleda",
-      label: { km: "កូនក្រមុំ", en: "Bride" },
-      bank: "ACLEDA Bank",
-      accountName: "CHEA SREYNEANG",
-      accountNumber: "0000 0000 0000 00",
-      qr: "/gift/acleda-qr.png",
-      mock: true,
-    },
-  ] satisfies GiftAccount[],
+  gift: {
+    qr: "/gift/aba-qr.png",
+    mock: true,
+  },
 
   music: {
     // Placeholder tune. Replace with a track you have the right to use.

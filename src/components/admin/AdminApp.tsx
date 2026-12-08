@@ -1,13 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import type { Stats, Wish } from "@/server/store";
+import type { Wish } from "@/server/store";
 import { GuestLinks } from "./GuestLinks";
 import { WishList } from "./WishList";
 
 type Summary = {
   wishes: Wish[];
-  stats: Stats;
 };
 
 type Status = "loading" | "login" | "ready" | "unconfigured" | "nostorage" | "error";
@@ -129,7 +128,7 @@ export function AdminApp() {
   else if (status === "nostorage")
     body = (
       <Notice title="No database yet">
-        Add a Postgres database and set <code className="rounded bg-black/5 px-1">DATABASE_URL</code> to save wishes and track guest links.
+        Add a Postgres database and set <code className="rounded bg-black/5 px-1">DATABASE_URL</code> to save wishes.
       </Notice>
     );
   else if (status === "error" || !data)
@@ -180,7 +179,7 @@ export function AdminApp() {
               onDelete={(id) => change(`/api/admin/wishes/${id}`, { method: "DELETE" })}
             />
           )}
-          {tab === "links" && <GuestLinks guests={data.stats.byGuest} />}
+          {tab === "links" && <GuestLinks />}
         </div>
       </>
     );

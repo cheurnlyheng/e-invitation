@@ -11,6 +11,7 @@ export function buildIcs(events: EventInfo[], lang: Lang, heading: string): stri
   for (const e of events) {
     const start = eventStart(e.date, e.time);
     const end = new Date(start.getTime() + e.durationMin * 60_000);
+    const location = [e.venue[lang], e.address?.[lang]].filter(Boolean).join(", ");
     lines.push(
       "BEGIN:VEVENT",
       `UID:${e.id}-${e.date}@e-invitation`,
@@ -18,7 +19,7 @@ export function buildIcs(events: EventInfo[], lang: Lang, heading: string): stri
       `DTSTART:${stamp(start)}`,
       `DTEND:${stamp(end)}`,
       `SUMMARY:${esc(`${heading} · ${e.title[lang]}`)}`,
-      `LOCATION:${esc(`${e.venue[lang]}, ${e.address[lang]}`)}`,
+      `LOCATION:${esc(location)}`,
       "END:VEVENT",
     );
   }

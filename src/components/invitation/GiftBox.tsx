@@ -2,7 +2,7 @@
 
 import { useState, type CSSProperties } from "react";
 import Image from "next/image";
-import { invitation, type GiftAccount } from "@/config/invitation";
+import { invitation } from "@/config/invitation";
 import { ui } from "@/config/strings";
 import { GhostFlower } from "@/components/decor/Flower";
 import { SectionTitle } from "@/components/ui/SectionTitle";
@@ -41,9 +41,10 @@ const SPARKLES = [
   { cls: "igb-sparkle-4", style: { top: "26%", right: "5%", fontSize: 14 } },
 ];
 
-const accountAction = "inline-flex min-h-11 items-center rounded-full bg-leaf/10 px-3.5 text-sm font-medium text-leaf transition-colors hover:bg-leaf/15";
+const qrAction = "inline-flex min-h-11 items-center rounded-full bg-leaf/10 px-3.5 text-sm font-medium text-leaf transition-colors hover:bg-leaf/15";
+const qrFileName = "gift-qr.png";
 
-function GiftQr({ id, bank, src }: { id: string; bank: string; src: string }) {
+function GiftQr({ src }: { src: string }) {
   const { t } = useT();
   const [image, setImage] = useState<{ file: File; url: string }>();
   const [shareFailed, setShareFailed] = useState(false);
@@ -59,7 +60,7 @@ function GiftQr({ id, bank, src }: { id: string; bank: string; src: string }) {
       context.drawImage(img, 0, 0);
       const url = canvas.toDataURL("image/png");
       const blob = await (await fetch(url)).blob();
-      setImage({ file: new File([blob], `${id}-qr.png`, { type: "image/png" }), url });
+      setImage({ file: new File([blob], qrFileName, { type: "image/png" }), url });
     } catch {
       // The original image stays available if PNG conversion fails.
     }
@@ -77,53 +78,22 @@ function GiftQr({ id, bank, src }: { id: string; bank: string; src: string }) {
 
   return (
     <>
-      <div className="grid aspect-square w-full max-w-64 place-items-center rounded-xl border border-leaf/20 bg-white p-3 shadow-sm">
+      <div className="grid aspect-square w-full max-w-72 place-items-center rounded-xl border border-leaf/20 bg-white p-3 shadow-sm">
         {/* Keep the original QR pixels so the same image can be saved and scanned. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} alt={`${bank} QR`} onLoad={(event) => void prepareQr(event.currentTarget)} className="size-full object-contain" />
+        <img src={src} alt={t(ui.gift.qrAlt)} onLoad={(event) => void prepareQr(event.currentTarget)} className="size-full object-contain" />
       </div>
       <div className="flex flex-wrap justify-center gap-2">
-        {canShare && <button type="button" onClick={share} className={accountAction}>{t(ui.gift.saveQr)}</button>}
+        {canShare && <button type="button" onClick={share} className={qrAction}>{t(ui.gift.saveQr)}</button>}
         {(!canShare || shareFailed) && (
-          <a href={image?.url ?? src} download={image?.file.name ?? true} className={accountAction}>
+          <a href={image?.url ?? src} download={qrFileName} className={qrAction}>
             {t(canShare ? ui.gift.downloadQr : ui.gift.saveQr)}
           </a>
         )}
-        <a href={src} target="_blank" rel="noopener" className={accountAction}>{t(ui.gift.openQr)}</a>
+        <a href={src} target="_blank" rel="noopener" className={qrAction}>{t(ui.gift.openQr)}</a>
       </div>
       {shareFailed && <p role="status" className="text-center text-xs text-ink">{t(ui.gift.saveQrFallback)}</p>}
     </>
-  );
-}
-
-function Account({ a }: { a: GiftAccount }) {
-  const { t } = useT();
-  const [copied, setCopied] = useState(false);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(a.accountNumber.replace(/\s/g, ""));
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      // clipboard blocked: the number is still visible to copy by hand
-    }
-  }
-
-  return (
-    <div className="flex min-w-0 flex-col items-center gap-3 rounded-2xl border border-leaf/15 p-4 text-center">
-      <h4 className="text-base font-semibold text-leaf [text-wrap:balance]">
-        {t(a.label)} · {a.bank}
-      </h4>
-      {a.qr && <GiftQr id={a.id} bank={a.bank} src={a.qr} />}
-      <div className="space-y-0.5 text-sm">
-        <p className="font-semibold">{a.accountName}</p>
-        <p className="break-all font-mono">{a.accountNumber}</p>
-      </div>
-      <button type="button" onClick={copy} className={accountAction}>
-        {copied ? `✓ ${t(ui.gift.copied)}` : t(ui.gift.copy)}
-      </button>
-    </div>
   );
 }
 
@@ -131,6 +101,7 @@ function Account({ a }: { a: GiftAccount }) {
 export function GiftBox() {
   const { t } = useT();
   const [open, setOpen] = useState(false);
+  const { couple: { groom, bride }, gift } = invitation;
 
   return (
     <section className="relative isolate flex w-full flex-col items-center">
@@ -180,13 +151,12 @@ export function GiftBox() {
       </div>
 
       <Sheet open={open} onClose={() => setOpen(false)} title={t(ui.gift.title)} closeLabel={t(ui.gift.close)} tone="green">
-        {invitation.gifts.some((account) => account.mock) && (
-          <p className="mb-4 text-center text-sm font-medium text-ink">{t(ui.gift.mockQr)}</p>
-        )}
-        <div className="grid gap-5 font-roboto text-ink sm:grid-cols-2">
-          {invitation.gifts.map((a) => (
-            <Account key={a.id} a={a} />
-          ))}
+        <div className="mx-auto flex w-full max-w-lg flex-col items-center gap-4 px-2 py-1 text-center sm:gap-5">
+          <h4 className="text-balance font-lora text-lg font-semibold text-leaf sm:text-xl">
+            {t(groom.fullName)} &amp; {t(bride.fullName)}
+          </h4>
+          {gift.mock && <p className="text-sm text-ink">{t(ui.gift.mockQr)}</p>}
+          <GiftQr src={gift.qr} />
         </div>
       </Sheet>
     </section>

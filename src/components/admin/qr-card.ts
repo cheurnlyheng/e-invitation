@@ -64,6 +64,7 @@ async function loadFonts(f: ReturnType<typeof fonts>, text: string) {
     document.fonts.load(`100px ${f.amp}`, "&"),
     document.fonts.load(`400 40px ${f.body}`, text),
     document.fonts.load(`600 40px ${f.body}`, text),
+    document.fonts.load(`700 40px ${f.body}`, text),
   ]);
   await document.fonts.ready;
 }
@@ -121,8 +122,7 @@ export type CardOptions = {
   lang: Lang;
 };
 
-/** Renders the card and returns it as a PNG data URL. */
-export async function renderCard({ url, guest = "", lang }: CardOptions): Promise<string> {
+async function renderCardCanvas({ url, guest = "", lang }: CardOptions): Promise<HTMLCanvasElement> {
   const { groom, bride } = invitation.couple;
   const names = [groom.name[lang], bride.name[lang]];
   const eyebrow = ui.card.eyebrow[lang];
@@ -207,14 +207,14 @@ export async function renderCard({ url, guest = "", lang }: CardOptions): Promis
   if (guest) {
     ctx.font = `400 44px ${f.body}`;
     ctx.fillText(invites, cx, 1018);
-    fit(ctx, guest, f.body, "600", 64, 740);
-    ctx.fillText(guest, cx, 1110);
+    fit(ctx, guest, f.body, "700", 86, 780);
+    ctx.fillText(guest, cx, 1135, 780);
   }
 
   // QR on a white card
   const panel = 560;
   const px = cx - panel / 2;
-  const py = guest ? 1180 : 1040;
+  const py = guest ? 1220 : 1040;
   ctx.save();
   ctx.shadowColor = "#50202e16";
   ctx.shadowBlur = 20;
@@ -229,7 +229,21 @@ export async function renderCard({ url, guest = "", lang }: CardOptions): Promis
   fit(ctx, scan, f.body, "400", 40, 740);
   ctx.fillText(scan, cx, py + panel + 80);
 
-  return canvas.toDataURL("image/png");
+  return canvas;
+}
+
+export async function renderCard(options: CardOptions): Promise<string> {
+  return (await renderCardCanvas(options)).toDataURL("image/png");
+}
+
+export async function renderCardPng(options: CardOptions): Promise<Blob> {
+  const canvas = await renderCardCanvas(options);
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob) resolve(blob);
+      else reject(new Error("Could not export the card as a PNG"));
+    }, "image/png");
+  });
 }
 
 /** "Maly & Piseth" -> "invitation-Maly-Piseth.png" */
