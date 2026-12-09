@@ -42,6 +42,7 @@ export type Person = {
 };
 
 const gallery = ([
+  ["main4", 1230, 1800],
   ["main2", 946, 1800],
   ["main", 1800, 1520],
   ["img_6398", 1198, 1800],
@@ -107,7 +108,7 @@ export const invitation = {
   ] satisfies EventInfo[],
 
   photos: {
-    hero: gallery[0].src,
+    hero: gallery[0],
     gallery,
   },
 
@@ -142,8 +143,7 @@ export const invitation = {
   },
 
   music: {
-    // Placeholder tune. Replace with a track you have the right to use.
-    src: "/audio/nisai.mp3",
+    src: "/audio/soriya.mp3",
     volume: 0.5,
   },
 

@@ -26,6 +26,10 @@ export function HeroClipDefs() {
 export function Header({ opened }: { opened: boolean }) {
   const { lang, t } = useT();
   const { groom, bride } = invitation.couple;
+  const hero = invitation.photos.hero;
+  // Wide photos fill the tall frame by height before the sides are cropped.
+  const cropScale = Math.max(1, (hero.width * 1142) / (hero.height * 724));
+  const heroSizes = `(min-width: 425px) ${Math.ceil(385 * cropScale)}px, calc(${(100 * cropScale).toFixed(2)}vw - ${(40 * cropScale).toFixed(2)}px)`;
 
   return (
     <header className="invitation-hero relative z-20 flex w-full flex-col items-center px-5 pb-12 pt-18 text-center sm:px-9 sm:pb-14">
@@ -41,7 +45,7 @@ export function Header({ opened }: { opened: boolean }) {
 
         <div className="relative mt-7 aspect-[724/1142] w-full max-w-[385px]">
           <div className="absolute inset-0" style={{ clipPath: `url(#${CLIP_ID})` }}>
-            <Image src={invitation.photos.hero} alt="" fill sizes="(min-width: 425px) 385px, calc(100vw - 40px)" className="object-cover" />
+            <Image src={hero.src} alt="" fill sizes={heroSizes} className="object-cover" />
             <svg aria-hidden="true" viewBox="0 0 1 1" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full">
               <path d={HERO_CLIP_PATH} fill="none" stroke="var(--gold)" strokeWidth="5" vectorEffect="non-scaling-stroke" />
             </svg>
