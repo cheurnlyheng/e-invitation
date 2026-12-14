@@ -46,31 +46,27 @@ const qrFileName = "gift-qr.png";
 
 function GiftQr({ src }: { src: string }) {
   const { t } = useT();
-  const [image, setImage] = useState<{ file: File; url: string }>();
+  const [file, setFile] = useState<File>();
   const [shareFailed, setShareFailed] = useState(false);
-  const canShare = image && typeof navigator.share === "function" && navigator.canShare?.({ files: [image.file] });
+  const canShare = file && typeof navigator.share === "function" && navigator.canShare?.({ files: [file] });
 
-  async function prepareQr(img: HTMLImageElement) {
+  async function prepareQr() {
+    if (typeof navigator.share !== "function" || !navigator.canShare) return;
     try {
-      const canvas = document.createElement("canvas");
-      canvas.width = img.naturalWidth;
-      canvas.height = img.naturalHeight;
-      const context = canvas.getContext("2d");
-      if (!context) return;
-      context.drawImage(img, 0, 0);
-      const url = canvas.toDataURL("image/png");
-      const blob = await (await fetch(url)).blob();
-      setImage({ file: new File([blob], qrFileName, { type: "image/png" }), url });
+      const response = await fetch(src);
+      if (!response.ok) return;
+      const blob = await response.blob();
+      setFile(new File([blob], qrFileName, { type: blob.type }));
     } catch {
-      // The original image stays available if PNG conversion fails.
+      // The PNG download remains available if file sharing is blocked.
     }
   }
 
   async function share() {
-    if (!image) return;
+    if (!file) return;
     setShareFailed(false);
     try {
-      await navigator.share({ files: [image.file] });
+      await navigator.share({ files: [file] });
     } catch (error) {
       if (!(error instanceof Error && error.name === "AbortError")) setShareFailed(true);
     }
@@ -81,15 +77,13 @@ function GiftQr({ src }: { src: string }) {
       <div className="grid aspect-square w-full max-w-72 place-items-center rounded-xl border border-leaf/20 bg-white p-3 shadow-sm">
         {/* Keep the original QR pixels so the same image can be saved and scanned. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} alt={t(ui.gift.qrAlt)} onLoad={(event) => void prepareQr(event.currentTarget)} className="size-full object-contain" />
+        <img src={src} alt={t(ui.gift.qrAlt)} onLoad={() => void prepareQr()} className="size-full object-contain" />
       </div>
       <div className="flex flex-wrap justify-center gap-2">
         {canShare && <button type="button" onClick={share} className={qrAction}>{t(ui.gift.saveQr)}</button>}
-        {(!canShare || shareFailed) && (
-          <a href={image?.url ?? src} download={qrFileName} className={qrAction}>
-            {t(canShare ? ui.gift.downloadQr : ui.gift.saveQr)}
-          </a>
-        )}
+        <a href={src} download={qrFileName} className={qrAction}>
+          {t(ui.gift.downloadQr)}
+        </a>
         <a href={src} target="_blank" rel="noopener" className={qrAction}>{t(ui.gift.openQr)}</a>
       </div>
       {shareFailed && <p role="status" className="text-center text-xs text-ink">{t(ui.gift.saveQrFallback)}</p>}

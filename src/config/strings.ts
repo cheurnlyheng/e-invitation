@@ -36,6 +36,7 @@ export const ui = {
     title: { km: "ទីតាំងពិធីជប់លៀង", en: "Wedding Reception Venue" },
     directions: { km: "ចង្អុលផ្លូវ", en: "Get directions" },
   },
+  dressCode: { title: { km: "ពណ៌សម្លៀកបំពាក់", en: "Dress Code" } },
   schedule: {
     title: { km: "កម្មវិធីថ្ងៃមង្គលការ", en: "Wedding Schedule" },
     day: { km: "កម្មវិធីទី", en: "Day " },

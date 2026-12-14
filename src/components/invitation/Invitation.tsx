@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig } from "motion/react";
 import { Blossoms } from "@/components/decor/Blossoms";
+import { SectionTitle } from "@/components/ui/SectionTitle";
 import { invitation } from "@/config/invitation";
 import { ui } from "@/config/strings";
 import { trackEvent } from "@/lib/api";
@@ -61,6 +62,23 @@ function useMusic(src: string, volume: number) {
 
   const element = <audio ref={audio} src={src} loop preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />;
   return { element, playing, play, toggle };
+}
+
+function DressCode() {
+  const { t } = useT();
+  return (
+    <section className="w-full px-4 sm:px-6">
+      <SectionTitle>{t(ui.dressCode.title)}</SectionTitle>
+      <ul className="mx-auto mt-7 grid w-full max-w-xs grid-cols-3 gap-2 text-center font-lora text-sm text-ink sm:mt-9">
+        {invitation.dressCode.map(({ color, label }) => (
+          <li key={color} className="flex flex-col items-center gap-2.5">
+            <span aria-hidden="true" className="size-12 rounded-full border border-ink/20 sm:size-14" style={{ backgroundColor: color }} />
+            <span>{t(label)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }
 
 function Closing() {
@@ -130,6 +148,7 @@ export function Invitation() {
               <Gallery />
               <ReceptionInfo />
               <Venue />
+              <DressCode />
               <Schedule />
               <Guestbook />
               <GiftBox />

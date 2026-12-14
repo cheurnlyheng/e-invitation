@@ -2,7 +2,6 @@ import type { L10n } from "@/lib/i18n";
 
 /**
  * Everything that changes from wedding to wedding lives in this file.
- * The gift QR is a demo until the couple supplies their shared payment code.
  * Khmer text is a draft and should be proofread by a native speaker.
  */
 
@@ -74,7 +73,7 @@ export const invitation = {
       fullName: { km: "ផាន់ សុខច័ន្ទ", en: "Phann Sokchan" },
       parents: {
         father: { km: "ផាន់ គឹមអេង", en: "Phann KemAeng" },
-        mother: { km: "ហួត ចាន់ធឿន", en: "Hout ChanTheoun" },
+        mother: { km: "ហួត ច័ន្ទធឿន", en: "Hout ChanTheoun" },
       },
     },
     bride: {
@@ -112,6 +111,12 @@ export const invitation = {
     gallery,
   },
 
+  dressCode: [
+    { color: "#fdfbd4", label: { km: "ពណ៌ក្រែម", en: "Cream" } },
+    { color: "#808000", label: { km: "ពណ៌បៃតងអូលីវ", en: "Olive" } },
+    { color: "#ff2c2c", label: { km: "ពណ៌ក្រហម", en: "Red" } },
+  ] satisfies { color: string; label: L10n }[],
+
   schedule: [
     {
       date: firstDay,
@@ -138,8 +143,8 @@ export const invitation = {
   ] satisfies [ScheduleDay, ScheduleDay],
 
   gift: {
-    qr: "/gift/aba-qr.png",
-    mock: true,
+    qr: "/gift/shared-khqr.png",
+    mock: false,
   },
 
   music: {

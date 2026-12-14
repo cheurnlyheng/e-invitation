@@ -232,10 +232,6 @@ async function renderCardCanvas({ url, guest = "", lang }: CardOptions): Promise
   return canvas;
 }
 
-export async function renderCard(options: CardOptions): Promise<string> {
-  return (await renderCardCanvas(options)).toDataURL("image/png");
-}
-
 export async function renderCardPng(options: CardOptions): Promise<Blob> {
   const canvas = await renderCardCanvas(options);
   return new Promise((resolve, reject) => {
