@@ -3,6 +3,7 @@ import path from "node:path";
 import { X509Certificate } from "node:crypto";
 import type tls from "node:tls";
 import { Pool } from "pg";
+import { featuredWishIds } from "@/config/guestbook";
 
 /**
  * Where wishes and visits are kept.
@@ -13,6 +14,12 @@ import { Pool } from "pg";
  */
 
 export type Wish = { id: number; name: string; message: string; hidden: boolean; createdAt: string };
+type StoredWish = Wish & { visibilityReviewed?: boolean };
+
+function wishVisibility({ visibilityReviewed, ...wish }: StoredWish): Wish {
+  // Before moderation opened up, a public wish also had to be featured.
+  return { ...wish, hidden: wish.hidden || (!visibilityReviewed && !featuredWishIds.includes(wish.id)) };
+}
 export type VisitKind = "view" | "open";
 export type Visit = { kind: VisitKind; visitor: string; guest: string; createdAt: string };
 
@@ -111,6 +118,7 @@ function pgStore(url: string): Store {
   const init = () =>
     (ready ??= (async () => {
       await query(`CREATE TABLE IF NOT EXISTS wishes (id SERIAL PRIMARY KEY, name TEXT NOT NULL, message TEXT NOT NULL, hidden BOOLEAN NOT NULL DEFAULT true, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
+      await query(`ALTER TABLE wishes ADD COLUMN IF NOT EXISTS visibility_reviewed BOOLEAN NOT NULL DEFAULT false`);
       await query(`CREATE TABLE IF NOT EXISTS visits (id SERIAL PRIMARY KEY, kind TEXT NOT NULL, visitor TEXT NOT NULL, guest TEXT NOT NULL DEFAULT '', created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
       await query(`CREATE INDEX IF NOT EXISTS visits_created_idx ON visits (created_at)`);
     })().catch((e) => {
@@ -130,12 +138,13 @@ function pgStore(url: string): Store {
     async listWishes({ includeHidden = false } = {}) {
       await init();
       const where = includeHidden ? "" : " WHERE hidden = false";
-      const rows = await query(`SELECT id, name, message, hidden, created_at FROM wishes${where} ORDER BY created_at DESC`);
-      return rows.map(wish);
+      const rows = await query(`SELECT id, name, message, hidden, visibility_reviewed, created_at FROM wishes${where} ORDER BY created_at DESC, id DESC`);
+      return rows.map((row) => wishVisibility({ ...wish(row), visibilityReviewed: Boolean(row.visibility_reviewed) }))
+        .filter((w) => includeHidden || !w.hidden);
     },
     async setWishHidden(id, hidden) {
       await init();
-      await query(`UPDATE wishes SET hidden = $1 WHERE id = $2`, [hidden, id]);
+      await query(`UPDATE wishes SET hidden = $1, visibility_reviewed = true WHERE id = $2`, [hidden, id]);
     },
     async deleteWish(id) {
       await init();
@@ -157,7 +166,7 @@ function pgStore(url: string): Store {
 // Local JSON file (development only)
 // ---------------------------------------------------------------------------
 
-type FileData = { seq: number; wishes: Wish[]; visits: Visit[] };
+type FileData = { seq: number; wishes: StoredWish[]; visits: Visit[] };
 
 function fileStore(): Store {
   const file = path.join(process.cwd(), ".data", "store.json");
@@ -191,8 +200,14 @@ function fileStore(): Store {
         d.wishes.push(item);
         return item;
       }),
-    listWishes: async ({ includeHidden = false } = {}) => (await read()).wishes.filter((w) => includeHidden || !w.hidden).reverse(),
-    setWishHidden: (id, hidden) => update((d) => void d.wishes.forEach((w) => w.id === id && (w.hidden = hidden))),
+    listWishes: async ({ includeHidden = false } = {}) => (await read()).wishes.map(wishVisibility).filter((w) => includeHidden || !w.hidden).reverse(),
+    setWishHidden: (id, hidden) => update((d) => {
+      const wish = d.wishes.find((w) => w.id === id);
+      if (wish) {
+        wish.hidden = hidden;
+        wish.visibilityReviewed = true;
+      }
+    }),
     deleteWish: (id) => update((d) => void (d.wishes = d.wishes.filter((w) => w.id !== id))),
     addVisit: (v) => update((d) => void d.visits.push({ ...v, createdAt: now() })),
     stats: async () => computeStats((await read()).visits),

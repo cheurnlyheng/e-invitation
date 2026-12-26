@@ -1,24 +1,54 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ui } from "@/config/strings";
-import { submitWish, useWishes } from "@/lib/api";
+import { submitWish, useWishes, type Wish } from "@/lib/api";
 import { formatStamp } from "@/lib/format";
 import { GhostFlower } from "@/components/decor/Flower";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { useT } from "./context";
 
 const EMOJI = ["🪄", "💐", "💍", "🥂", "💚", "✨", "🌸"];
+const VISIBLE_WISH_COUNT = 4;
 const field =
   "w-full rounded-[6px] border border-leaf bg-transparent px-4 py-3 font-roboto text-sm text-ink outline-none placeholder:text-ink/45 focus:ring-2 focus:ring-leaf/25";
 
 export function Guestbook() {
   const { lang, t } = useT();
   const wishes = useWishes();
+  const viewport = useRef<HTMLDivElement>(null);
+  const firstWishes = useRef<HTMLDivElement>(null);
+  const hasMore = wishes.length > VISIBLE_WISH_COUNT;
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent" | "invalid" | "error">("idle");
 
+  useEffect(() => {
+    const scrollArea = viewport.current;
+    const firstGroup = firstWishes.current;
+    if (!hasMore || !scrollArea || !firstGroup) return;
+
+    const resize = new ResizeObserver(() => {
+      scrollArea.style.maxHeight = `${Math.ceil(firstGroup.getBoundingClientRect().height)}px`;
+    });
+    resize.observe(firstGroup);
+    return () => {
+      resize.disconnect();
+      scrollArea.style.maxHeight = "";
+    };
+  }, [hasMore]);
+
+  function renderWish(wish: Wish) {
+    return (
+      <div key={wish.id} className="rounded-[6px] border p-4 text-sm" style={{ borderColor: "color-mix(in srgb, var(--antique-gold) 38%, transparent)", backgroundColor: "color-mix(in srgb, var(--leaf) 5%, transparent)" }}>
+        <div className="flex items-start justify-between gap-3">
+          <span className="break-words font-semibold text-leaf">{wish.name}</span>
+          <span className="shrink-0 text-xs opacity-70">{formatStamp(wish.createdAt, lang)}</span>
+        </div>
+        <p className="mt-2 whitespace-pre-line break-words leading-relaxed">{wish.message}</p>
+      </div>
+    );
+  }
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
@@ -79,17 +109,21 @@ export function Guestbook() {
           </div>
         </form>
 
-        <div className="mx-auto mt-8 max-h-[500px] w-full max-w-[600px] space-y-3 overflow-y-auto empty:hidden">
-          {wishes.map((w) => (
-            <div key={w.id} className="rounded-[6px] border p-4 text-sm" style={{ borderColor: "color-mix(in srgb, var(--antique-gold) 38%, transparent)", backgroundColor: "color-mix(in srgb, var(--leaf) 5%, transparent)" }}>
-              <div className="flex items-start justify-between gap-3">
-                <span className="break-words font-semibold text-leaf">{w.name}</span>
-                <span className="shrink-0 text-xs opacity-70">{formatStamp(w.createdAt, lang)}</span>
-              </div>
-              <p className="mt-2 whitespace-pre-line break-words leading-relaxed">{w.message}</p>
+        {wishes.length > 0 && (
+          <div
+            ref={viewport}
+            role={hasMore ? "region" : undefined}
+            aria-label={hasMore ? t(ui.guestbook.title) : undefined}
+            tabIndex={hasMore ? 0 : undefined}
+            data-no-autoscroll={hasMore ? "" : undefined}
+            className={`mx-auto mt-8 w-full max-w-[600px] space-y-3 ${hasMore ? "overflow-y-auto overscroll-y-contain" : ""}`}
+          >
+            <div ref={firstWishes} className="space-y-3">
+              {wishes.slice(0, VISIBLE_WISH_COUNT).map(renderWish)}
             </div>
-          ))}
-        </div>
+            {hasMore && <div className="space-y-3">{wishes.slice(VISIBLE_WISH_COUNT).map(renderWish)}</div>}
+          </div>
+        )}
       </section>
     </section>
   );

@@ -2,15 +2,17 @@ import { featuredWishIds } from "@/config/guestbook";
 import { guard, json, rateLimited, readJson, str } from "@/server/http";
 import { getStore } from "@/server/store";
 
-/** Only the selected wishes appear on the public invitation. */
+/** Featured wishes lead the list, followed by the other approved wishes. */
 export function GET() {
   return guard(async () => {
     const wishes = await getStore().listWishes();
     const byId = new Map(wishes.map((wish) => [wish.id, wish]));
-    return json({ wishes: featuredWishIds.flatMap((id) => {
+    const featured = featuredWishIds.flatMap((id) => {
       const wish = byId.get(id);
-      return wish ? [{ id, name: wish.name, message: wish.message, createdAt: wish.createdAt }] : [];
-    }) });
+      return wish ? [wish] : [];
+    });
+    const approved = wishes.filter(({ id }) => !featuredWishIds.includes(id));
+    return json({ wishes: [...featured, ...approved].map(({ id, name, message, createdAt }) => ({ id, name, message, createdAt })) });
   });
 }
 
