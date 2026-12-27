@@ -112,7 +112,7 @@ export const invitation = {
   },
 
   dressCode: [
-    { color: "#fdfbd4", label: { km: "ពណ៌ក្រែម", en: "Cream" } },
+    { color: "#fdfbd4", label: { km: "ពណ៌គ្រីម", en: "Cream" } },
     { color: "#808000", label: { km: "ពណ៌បៃតងអូលីវ", en: "Olive" } },
     { color: "#ff2c2c", label: { km: "ពណ៌ក្រហម", en: "Red" } },
   ] satisfies { color: string; label: L10n }[],
