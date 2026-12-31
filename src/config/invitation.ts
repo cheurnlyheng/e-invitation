@@ -110,7 +110,7 @@ export const invitation = {
   ] satisfies EventInfo[],
 
   photos: {
-    hero: gallery[0],
+    hero: { ...gallery[0], zoom: 1.5, origin: "55% 76%" },
     gallery,
   },
 
